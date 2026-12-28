@@ -1,5 +1,16 @@
 # Change Log
 
+## [6.8.7] - 2026-07-13
+
+### Security
+
+- Removed the `cmd.exe /c start /MIN ... node.exe` shutdown pattern that triggered Microsoft Defender behavior monitoring
+
+### Changed
+
+- Normal Lua shutdown now sends an authenticated localhost HTTP request directly, without spawning a shell or Node helper
+- The launcher checks for PAYDAY process exit every 10 seconds to cover loading-screen exits, crashes, and forced termination without game-tick hooks
+
 ## [6.8.6] - 2026-07-13
 
 ### Fixed

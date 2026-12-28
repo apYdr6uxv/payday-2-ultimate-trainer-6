@@ -260,7 +260,7 @@ async function run() {
         } finally {
             gameExitCheckRunning = false;
         }
-    }, 500);
+    }, 10000);
 
     console.log("Server & application running...\n");
 

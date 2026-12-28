@@ -160,8 +160,12 @@ function UT:runTest()
 end
 
 function UT:stopServer()
-    local rootPath = UT.rootPath:gsub("/", "\\")
-    os.execute("cmd.exe /c start /MIN node \"" .. rootPath .. "\\index.js\" stop")
+    local applicationUrl = UT.Utility:readFile(UT.rootPath .. "/.app-url")
+    local token = applicationUrl and string.match(applicationUrl, "token=([a-fA-F0-9]+)")
+    if token then
+        log("[UT7] Requesting trainer server shutdown")
+        dohttpreq(UT_CONTROL_SERVER_URL .. "/shutdown?token=" .. token, function() end)
+    end
 end
 
 function UT:requestCalls()
