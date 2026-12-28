@@ -302,6 +302,7 @@ export default {
                 "toggle-prevent-alarm-triggering": this.$t("main.prevent_alarm_triggering"),
                 "toggle-subdue-on-alert": this.$t("main.subdue_on_alert"),
                 "toggle-subdue-on-detection": this.$t("main.subdue_on_detection"),
+                "toggle-subdue-aggressive-enemies-on-sight": this.$t("main.subdue_aggressive_enemies_on_sight"),
                 "toggle-invisible-player": this.$t("main.invisible_player"),
                 "toggle-no-clip": this.$t("main.no_clip"),
                 "toggle-disable-ai": this.$t("main.disable_ai"),

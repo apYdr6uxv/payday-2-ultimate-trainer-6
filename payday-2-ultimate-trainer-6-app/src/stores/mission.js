@@ -11,6 +11,7 @@ export const useMissionStore = defineStore("mission", {
         enablePreventAlarmTriggering: false,
         enableSubdueOnAlert: false,
         enableSubdueOnDetection: false,
+        enableSubdueAggressiveEnemiesOnSight: false,
         enableNoClip: false,
         enableInvisiblePlayer: false,
         enableDisableAI: false,

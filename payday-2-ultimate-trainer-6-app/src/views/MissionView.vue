@@ -119,6 +119,9 @@ export default {
         setSubdueOnDetection() {
             this.callStore.addCall(["UT:setSubdueOnDetection", this.missionStore.enableSubdueOnDetection]);
         },
+        setSubdueAggressiveEnemiesOnSight() {
+            this.callStore.addCall(["UT:setSubdueAggressiveEnemiesOnSight", this.missionStore.enableSubdueAggressiveEnemiesOnSight]);
+        },
         setNoClip() {
             this.callStore.addCall(["UT:setNoClip", this.missionStore.enableNoClip, this.missionStore.noClipSpeed]);
         },
@@ -393,6 +396,10 @@ export default {
                                     <div class="form-check form-switch mt-3">
                                         <input id="enable-subdue-on-detection" v-model="missionStore.enableSubdueOnDetection" class="form-check-input" type="checkbox" :disabled="!mainStore.isServer" @change="setSubdueOnDetection">
                                         <label for="enable-subdue-on-detection" class="form-check-label">{{ $t("main.subdue_on_detection") }}</label>
+                                    </div>
+                                    <div class="form-check form-switch mt-3">
+                                        <input id="enable-subdue-aggressive-enemies-on-sight" v-model="missionStore.enableSubdueAggressiveEnemiesOnSight" class="form-check-input" type="checkbox" :disabled="!mainStore.isServer" @change="setSubdueAggressiveEnemiesOnSight">
+                                        <label for="enable-subdue-aggressive-enemies-on-sight" class="form-check-label">{{ $t("main.subdue_aggressive_enemies_on_sight") }}</label>
                                     </div>
                                     <div class="form-check form-switch mt-3">
                                         <input id="enable-invisible-player" v-model="missionStore.enableInvisiblePlayer" class="form-check-input" type="checkbox" :disabled="!mainStore.isServer || !mainStore.isPlaying" @change="setInvisiblePlayer">

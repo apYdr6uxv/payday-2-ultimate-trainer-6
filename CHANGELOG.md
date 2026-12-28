@@ -1,5 +1,13 @@
 # Change Log
 
+## [6.15.0] - 2026-07-18
+
+### Added
+
+- Added a host-only Subdue Aggressive Enemies on Sight toggle and keybind
+  - Already-hostile ordinary enemies surrender when they directly verify a player, before continuing their detection response
+  - Quiet enemies, specials, escorts, bosses, converted enemies, and documented exclusions remain untouched
+
 ## [6.14.1] - 2026-07-18
 
 ### Fixed

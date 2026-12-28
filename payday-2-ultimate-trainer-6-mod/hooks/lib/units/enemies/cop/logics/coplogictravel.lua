@@ -12,6 +12,10 @@ function CopLogicTravel._upd_enemy_detection(data)
         return delay
     end
 
+    if UT:subdueAggressiveEnemyOnSight(data.unit, new_attention, new_reaction, AIAttentionObject.REACT_SCARED, true) then
+        return delay
+    end
+
     CopLogicBase._set_attention_obj(data, new_attention, new_reaction)
 
     local objective = data.objective

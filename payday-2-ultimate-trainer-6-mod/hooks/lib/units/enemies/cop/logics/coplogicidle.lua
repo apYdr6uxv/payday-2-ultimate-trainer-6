@@ -12,6 +12,10 @@ function CopLogicIdle._upd_enemy_detection(data)
         return delay
     end
 
+    if UT:subdueAggressiveEnemyOnSight(data.unit, new_attention, new_reaction, AIAttentionObject.REACT_SCARED) then
+        return delay
+    end
+
     CopLogicBase._set_attention_obj(data, new_attention, new_reaction)
 
     if new_reaction and AIAttentionObject.REACT_SUSPICIOUS < new_reaction then

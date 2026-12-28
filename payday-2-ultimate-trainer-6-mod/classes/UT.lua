@@ -21,10 +21,32 @@ UT.unlimitedEquipmentConsumableSpecials = {
     saw = true
 }
 
+-- Keep exclusions narrow and evidence-based. The entries below are boss,
+-- special, or mission-scripted variants without a reliable generic special tag.
+UT.hostileEnemyExclusions = {
+    character = {
+        shadow_spooc = "special enemy without special tag",
+        triad_boss = "scripted boss",
+        triad_boss_no_armor = "scripted boss",
+        deep_boss = "scripted boss",
+        mobster_boss = "scripted boss",
+        biker_boss = "scripted boss",
+        chavez_boss = "scripted boss",
+        hector_boss = "scripted boss",
+        hector_boss_no_armor = "scripted boss",
+        drug_lord_boss = "scripted boss",
+        drug_lord_boss_stealth = "scripted boss",
+    },
+    level = {
+        -- example_level = "scripted combat sequence; verify before enabling"
+    }
+}
+
 UT.xRayEnabled = false
 UT.preventAlarmTriggeringEnabled = false
 UT.subdueOnAlertEnabled = false
 UT.subdueOnDetectionEnabled = false
+UT.subdueAggressiveEnemiesOnSightEnabled = false
 UT.invisiblePlayerEnabled = false
 UT.noClipEnabled = false
 UT.disableAIEnabled = false
@@ -1051,43 +1073,56 @@ function UT:forcePoliceSurrender(unit)
     return surrendered, surrendered and nil or "surrender objective was not accepted", UT:getPoliceSurrenderState(unit)
 end
 
-function UT:queuePoliceSurrender(unit, reaction, logicName)
+function UT:queuePoliceSurrender(unit, callbackId, isEnabled, onSubdued)
     if not UT.GameUtility:isServer() or not UT.GameUtility:isUnitAlive(unit) then
-        return false
+        return false, false
     end
 
     local enemyManager = managers.enemy
     local gameTimer = TimerManager:game()
     if not enemyManager or not enemyManager.add_delayed_clbk or not gameTimer then
-        return false
+        return false, false
     end
 
     local unitKey = unit:key()
     if UT.pendingDetectionSurrenders[unitKey] then
-        return true
+        return true, false
     end
 
     UT.pendingDetectionSurrenders[unitKey] = true
-    local callbackId = "UTSubdueDetection" .. tostring(unitKey)
+    local delayedCallbackId = callbackId .. tostring(unitKey)
 
-    enemyManager:add_delayed_clbk(callbackId, function()
+    enemyManager:add_delayed_clbk(delayedCallbackId, function()
         if not UT.pendingDetectionSurrenders[unitKey] then
             return
         end
 
         UT.pendingDetectionSurrenders[unitKey] = nil
 
-        if not UT.subdueOnDetectionEnabled or not UT.GameUtility:isUnitAlive(unit) then
+        if not isEnabled() or not UT.GameUtility:isUnitAlive(unit) then
             return
         end
 
         if UT:forcePoliceSurrender(unit) then
-            UT.Log:info("Subdue on Detection subdued unit " .. tostring(unitKey) .. " from " .. tostring(logicName) .. " after deferred verified criminal detection (reaction " .. tostring(reaction) .. ")")
+            onSubdued(unit)
         end
     end, gameTimer:time() + 0.1)
 
-    UT.Log:info("Subdue on Detection queued deferred surrender for unit " .. tostring(unitKey) .. " from " .. tostring(logicName) .. " (reaction " .. tostring(reaction) .. ")")
-    return true
+    return true, true
+end
+
+function UT:queueDetectionPoliceSurrender(unit, reaction, logicName)
+    local queued, created = UT:queuePoliceSurrender(unit, "UTSubdueDetection", function()
+        return UT.subdueOnDetectionEnabled
+    end, function()
+        UT.Log:info("Subdue on Detection subdued unit " .. tostring(unit:key()) .. " from " .. tostring(logicName) .. " after deferred verified criminal detection (reaction " .. tostring(reaction) .. ")")
+    end)
+
+    if created then
+        UT.Log:info("Subdue on Detection queued deferred surrender for unit " .. tostring(unit:key()) .. " from " .. tostring(logicName) .. " (reaction " .. tostring(reaction) .. ")")
+    end
+
+    return queued
 end
 
 function UT:subdueUnitOnAlert(unit, alertType, feature)
@@ -1110,9 +1145,17 @@ function UT:subdueUnitOnAlert(unit, alertType, feature)
     return subdued
 end
 
+function UT:hasVerifiedCriminalSight(attention, reaction, minimumReaction)
+    return attention
+        and attention.criminal_record
+        and attention.identified
+        and attention.verified
+        and reaction
+        and reaction >= minimumReaction
+end
+
 function UT:subdueUnitOnDetection(unit, attention, reaction, minimumReaction, logicName, deferPoliceSurrender)
-    if not UT.subdueOnDetectionEnabled
-        or not (attention and attention.criminal_record and attention.identified and attention.verified and reaction and reaction >= minimumReaction) then
+    if not UT.subdueOnDetectionEnabled or not UT:hasVerifiedCriminalSight(attention, reaction, minimumReaction) then
         return false
     end
 
@@ -1121,7 +1164,7 @@ function UT:subdueUnitOnDetection(unit, attention, reaction, minimumReaction, lo
     end
 
     if deferPoliceSurrender then
-        return UT:queuePoliceSurrender(unit, reaction, logicName)
+        return UT:queueDetectionPoliceSurrender(unit, reaction, logicName)
     end
 
     local subdued = UT:subdueUnitOnAlert(unit, "verified detection=" .. tostring(logicName) .. " (reaction " .. tostring(reaction) .. ")", "subdue-on-detection")
@@ -1130,6 +1173,80 @@ function UT:subdueUnitOnDetection(unit, attention, reaction, minimumReaction, lo
     end
 
     return subdued
+end
+
+function UT:isEligibleAggressiveEnemy(unit)
+    if not UT.GameUtility:isServer() or not UT.GameUtility:isUnitAlive(unit) then
+        return false
+    end
+
+    local copType = UT:getEnemyCopType(unit)
+    local exclusions = UT.hostileEnemyExclusions
+    local levelId = Global.game_settings and Global.game_settings.level_id
+    if exclusions.level[levelId] or exclusions.character[copType] then
+        return false
+    end
+
+    local brain = unit:brain()
+    local logicData = brain and brain._logic_data
+    local characterTweak = tweak_data.character and tweak_data.character[copType]
+    if not brain or not logicData or not brain._current_logic or not characterTweak or logicData.is_converted then
+        return false
+    end
+
+    local base = unit:base()
+    if characterTweak.is_escort
+        or (base and base.has_tag and (base:has_tag("special") or base:has_tag("boss") or base:has_tag("escort"))) then
+        return false
+    end
+
+    local movement = unit:movement()
+    local isCool = logicData.cool or (movement and movement.cool and movement:cool())
+    return not isCool
+end
+
+function UT:logAggressiveEnemySubdue(unit)
+    UT.Log:info("[subdue-aggressive-enemies-on-sight][" .. tostring(UT:getEnemyCopType(unit)) .. "] subdued-on-verified-sight")
+end
+
+function UT:queueAggressiveEnemySurrender(unit)
+    return UT:queuePoliceSurrender(unit, "UTSubdueAggressiveSight", function()
+        return UT.subdueAggressiveEnemiesOnSightEnabled
+    end, function()
+        UT:logAggressiveEnemySubdue(unit)
+    end)
+end
+
+function UT:subdueAggressiveEnemyOnSight(unit, attention, reaction, minimumReaction, deferPoliceSurrender)
+    if not UT.subdueAggressiveEnemiesOnSightEnabled
+        or not UT:hasVerifiedCriminalSight(attention, reaction, minimumReaction) then
+        return false
+    end
+
+    if UT:isPoliceAlreadySubdued(unit) then
+        return true
+    end
+
+    if not UT:isEligibleAggressiveEnemy(unit) then
+        return false
+    end
+
+    if deferPoliceSurrender then
+        return UT:queueAggressiveEnemySurrender(unit)
+    end
+
+    local subdued = UT:forcePoliceSurrender(unit)
+    if not subdued then
+        return false
+    end
+
+    UT:logAggressiveEnemySubdue(unit)
+    return true
+end
+
+function UT:getEnemyCopType(unit)
+    local base = unit and unit:base()
+    return base and base._tweak_table or "unknown"
 end
 
 function UT:convertAllEnemies()
@@ -1221,6 +1338,11 @@ end
 function UT:setSubdueOnDetection(enabled)
     UT.subdueOnDetectionEnabled = enabled and true or false
     UT.Log:info("Subdue on Detection " .. (UT.subdueOnDetectionEnabled and "enabled" or "disabled"))
+end
+
+function UT:setSubdueAggressiveEnemiesOnSight(enabled)
+    UT.subdueAggressiveEnemiesOnSightEnabled = enabled and true or false
+    UT.Log:info("Subdue Aggressive Enemies on Sight " .. (UT.subdueAggressiveEnemiesOnSightEnabled and "enabled" or "disabled"))
 end
 
 function UT:setNoClip(enabled, speed)

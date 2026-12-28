@@ -438,6 +438,14 @@ UT.Keybind.actions = {
             UT:sendStorePropertyValue("mission", "enableSubdueOnDetection", UT.subdueOnDetectionEnabled)
         end
     },
+    ["toggle-subdue-aggressive-enemies-on-sight"] = {
+        conditions = { "is-in-heist", "is-server" },
+        callback = function()
+            UT.subdueAggressiveEnemiesOnSightEnabled = not UT.subdueAggressiveEnemiesOnSightEnabled
+            UT:setSubdueAggressiveEnemiesOnSight(UT.subdueAggressiveEnemiesOnSightEnabled)
+            UT:sendStorePropertyValue("mission", "enableSubdueAggressiveEnemiesOnSight", UT.subdueAggressiveEnemiesOnSightEnabled)
+        end
+    },
     ["toggle-invisible-player"] = {
         conditions = { "is-playing", "is-server" },
         callback = function()
