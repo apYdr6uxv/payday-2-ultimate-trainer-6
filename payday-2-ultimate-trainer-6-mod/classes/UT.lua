@@ -255,11 +255,14 @@ function UT:runHookAddons(hookId)
 end
 
 function UT:getGameContext()
+    local isInHeist = UT.GameUtility:isInHeist()
+    local levelId = isInHeist and Global.game_settings and Global.game_settings.level_id or nil
     return {
+        levelId = levelId,
         isInBootup = UT.GameUtility:isInBootup(),
         isInMainMenu = UT.GameUtility:isInMainMenu(),
         isInGame = UT.GameUtility:isInGame(),
-        isInHeist = UT.GameUtility:isInHeist(),
+        isInHeist = isInHeist,
         isPlaying = UT.GameUtility:isPlaying(),
         isInCustody = UT.GameUtility:isInCustody(),
         isAtEndGame = UT.GameUtility:isAtEndGame(),

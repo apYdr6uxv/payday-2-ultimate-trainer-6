@@ -1,5 +1,12 @@
 # Change Log
 
+## [6.9.0] - 2026-07-13
+
+### Added
+
+- Exposed the current internal PAYDAY level ID through the Lua game context, Node state, and Web UI navbar
+- The displayed level ID can be used to configure mission-specific interaction guards
+
 ## [6.8.9] - 2026-07-13
 
 ### Fixed

@@ -3,6 +3,7 @@ import { defineStore } from "pinia";
 export const useMainStore = defineStore("main", {
     state: () => ({
         isOffline: true,
+        levelId: null,
         isInBootup: false,
         isInMainMenu: false,
         isInGame: false,

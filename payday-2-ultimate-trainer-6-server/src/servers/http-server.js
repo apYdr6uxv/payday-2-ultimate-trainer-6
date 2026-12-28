@@ -42,6 +42,7 @@ module.exports = class HttpServer {
                         }
 
                         this.mainStore.state.isOffline = false;
+                        this.mainStore.state.levelId = data.isInHeist && typeof data.levelId === "string" ? data.levelId : null;
                         this.mainStore.state.isInBootup = data.isInBootup;
                         this.mainStore.state.isInMainMenu = data.isInMainMenu;
                         this.mainStore.state.isInGame = data.isInGame;
@@ -126,6 +127,7 @@ module.exports = class HttpServer {
             if (this.lastCallRequestTime !== null && Date.now() - this.lastCallRequestTime > 1500) {
                 if (!this.mainStore.state.isGamePaused) {
                     this.mainStore.state.isOffline = true;
+                    this.mainStore.state.levelId = null;
                     this.mainStore.state.isInBootup = false;
                     this.mainStore.state.isInMainMenu = false;
                     this.mainStore.state.isInGame = false;

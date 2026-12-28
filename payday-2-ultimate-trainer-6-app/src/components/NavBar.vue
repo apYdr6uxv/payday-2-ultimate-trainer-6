@@ -69,6 +69,9 @@ export default {
                     <template v-else-if="mainStore.isInGame">{{ $t("main.in_game") }}</template>
                     <template v-else-if="mainStore.isAtEndGame">{{ $t("main.end_game") }}</template>
                 </span>
+                <small v-if="mainStore.levelId" class="badge text-bg-dark ms-2" :title="$t('main.level_id')">
+                    {{ $t("main.level_id") }}: <code class="text-light">{{ mainStore.levelId }}</code>
+                </small>
                 <ClientIcon v-if="mainStore.isInGame && !mainStore.isServer" class="ms-2" />
                 <button class="btn btn-primary btn-sm ms-3" data-bs-toggle="modal" data-bs-target="#support-us-modal">
                     <FontAwesomeIcon class="text-danger" icon="fa-solid fa-heart" />
