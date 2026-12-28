@@ -65,6 +65,7 @@ UT.invisibleWalls = {}
 UT.interactions = {}
 UT.vehicles = {}
 UT.pendingDetectionSurrenders = {}
+UT.pendingPoliceSurrenderCompletions = {}
 
 UT.addons = {}
 
@@ -1054,6 +1055,11 @@ function UT:isPoliceAlreadySubdued(unit)
     return UT:isPoliceAlreadySubduedState(UT:getPoliceSurrenderState(unit))
 end
 
+function UT:isPoliceSurrenderCompletionPending(unit)
+    return UT.GameUtility:isUnitAlive(unit)
+        and UT.pendingPoliceSurrenderCompletions[unit:key()] ~= nil
+end
+
 function UT:forcePoliceSurrender(unit)
     local brain = UT.GameUtility:isUnitAlive(unit) and unit:brain() or nil
     local playerUnit = UT.GameUtility:getPlayerUnit()
@@ -1070,7 +1076,85 @@ function UT:forcePoliceSurrender(unit)
     })
 
     local surrendered = brain:surrendered()
+    if surrendered then
+        UT:queuePoliceSurrenderCompletion(unit)
+    end
+
     return surrendered, surrendered and nil or "surrender objective was not accepted", UT:getPoliceSurrenderState(unit)
+end
+
+-- Advance the vanilla loud surrender sequence (hands up, hands back, tied)
+-- for a police unit the trainer forced into surrender.
+function UT:queuePoliceSurrenderCompletion(unit)
+    if not UT.GameUtility:isServer() or not UT.GameUtility:isUnitAlive(unit) then
+        return false
+    end
+
+    local enemyManager = managers.enemy
+    local gameTimer = TimerManager:game()
+    if not enemyManager or not enemyManager.add_delayed_clbk or not gameTimer then
+        return false
+    end
+
+    local unitKey = unit:key()
+    if UT.pendingPoliceSurrenderCompletions[unitKey] then
+        return true
+    end
+
+    local completion = { attempts = 0 }
+    local callbackId = "UTCompletePoliceSurrender" .. tostring(unitKey)
+    UT.pendingPoliceSurrenderCompletions[unitKey] = completion
+
+    local function clearCompletion()
+        if UT.pendingPoliceSurrenderCompletions[unitKey] == completion then
+            UT.pendingPoliceSurrenderCompletions[unitKey] = nil
+        end
+    end
+
+    local function scheduleNextAttempt()
+        enemyManager:add_delayed_clbk(callbackId, function()
+            if UT.pendingPoliceSurrenderCompletions[unitKey] ~= completion then
+                return
+            end
+
+            if not UT.GameUtility:isUnitAlive(unit) then
+                clearCompletion()
+                return
+            end
+
+            local brain = unit:brain()
+            local logicData = brain and brain._logic_data
+            local currentLogic = brain and brain._current_logic
+            local playerUnit = UT.GameUtility:getPlayerUnit()
+            if not brain or not brain:surrendered() or not logicData or logicData.name ~= "intimidated" or not currentLogic or not currentLogic.on_intimidated or not playerUnit then
+                clearCompletion()
+                return
+            end
+
+            if logicData.internal_data and logicData.internal_data.tied then
+                clearCompletion()
+                return
+            end
+
+            completion.attempts = completion.attempts + 1
+            if completion.attempts > 100 then
+                clearCompletion()
+                UT.Log:warning("Timed out completing police surrender for unit " .. tostring(unitKey))
+                return
+            end
+
+            local animData = unit:anim_data() or {}
+            if not animData.hands_tied then
+                currentLogic.on_intimidated(logicData, UT.maxInteger, playerUnit)
+            end
+
+            scheduleNextAttempt()
+        end, TimerManager:game():time() + 0.1)
+    end
+
+    scheduleNextAttempt()
+
+    return true
 end
 
 function UT:queuePoliceSurrender(unit, callbackId, isEnabled, onSubdued)

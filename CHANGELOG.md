@@ -1,5 +1,11 @@
 # Change Log
 
+## [6.15.1] - 2026-07-18
+
+### Fixed
+
+- Subdue options now complete the vanilla loud police-surrender sequence, advancing eligible enemies from hands up through hands behind their back to the fully tied hostage state
+
 ## [6.15.0] - 2026-07-18
 
 ### Added
