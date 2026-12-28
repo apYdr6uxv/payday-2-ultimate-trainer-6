@@ -2,7 +2,8 @@
     "name": "Ultimate Trainer 6",
     "description": "Ultimate Trainer 6",
     "author": "Forked original work by: Pierre Josselin",
-    "version": "6.3.4",
+    "version": "6.3.5",
+    "blt_version": 2,
     "hooks": [
         {
             "hook_id": "core/lib/setups/coresetup",
