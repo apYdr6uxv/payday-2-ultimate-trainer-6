@@ -1,8 +1,5 @@
 local rootPath = ModPath:gsub("\\", "/")
-
-if rootPath:sub(-1) == "/" then
-    rootPath = rootPath:sub(1, -2)
-end
+rootPath = rootPath:gsub("/$", "")
 
 local modPath = rootPath .. "/payday-2-ultimate-trainer-6-mod"
 

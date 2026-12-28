@@ -1,5 +1,11 @@
 # Change Log
 
+## [6.3.4] - 2026-07-13
+
+### Changed
+
+- more elegant way to remove trailing slash.
+
 ---
 > ⚠️ Forked from this point 
 ---
