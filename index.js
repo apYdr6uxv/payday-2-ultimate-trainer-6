@@ -62,6 +62,14 @@ async function getEnv() {
         }, {});
 }
 
+async function copyFileIfMissing(source, destination) {
+    try {
+        await fs.access(destination);
+    } catch (error) {
+        await fs.copyFile(source, destination);
+    }
+}
+
 async function install() {
     console.log("--- INSTALLATION ---\n");
     const npmCommand = await getNpmCommand();
@@ -72,25 +80,25 @@ async function install() {
 
     process.stdout.write("Creating environment file...");
 
-    await fs.copyFile(path.join(__dirname, ".env.example"), path.join(__dirname, ".env"));
+    await copyFileIfMissing(path.join(__dirname, ".env.example"), path.join(__dirname, ".env"));
 
     process.stdout.write(" OK\n");
 
     process.stdout.write("Creating config file...");
 
-    await fs.copyFile(path.join(__dirname, "payday-2-ultimate-trainer-6-mod", "config.lua.example"), path.join(__dirname, "payday-2-ultimate-trainer-6-mod", "config.lua"));
+    await copyFileIfMissing(path.join(__dirname, "payday-2-ultimate-trainer-6-mod", "config.lua.example"), path.join(__dirname, "payday-2-ultimate-trainer-6-mod", "config.lua"));
 
     process.stdout.write(" OK\n");
 
     process.stdout.write("Installing project (http-server)...");
 
-    await exec(["cd", `"${__dirname}"`, "&&", npmCommand, "install"].join(" "), execOptions);
+    await exec(["cd", `"${__dirname}"`, "&&", npmCommand, "ci"].join(" "), execOptions);
 
     process.stdout.write(" OK\n");
 
     process.stdout.write("Installing application...");
 
-    await exec(["cd", `"${path.join(__dirname, "payday-2-ultimate-trainer-6-app")}"`, "&&", npmCommand, "install"].join(" "), execOptions);
+    await exec(["cd", `"${path.join(__dirname, "payday-2-ultimate-trainer-6-app")}"`, "&&", npmCommand, "ci"].join(" "), execOptions);
 
     process.stdout.write(" OK\n");
 
@@ -102,13 +110,13 @@ async function install() {
 
     process.stdout.write("Installing server...");
 
-    await exec(["cd", `"${path.join(__dirname, "payday-2-ultimate-trainer-6-server")}"`, "&&", npmCommand, "install"].join(" "), execOptions);
+    await exec(["cd", `"${path.join(__dirname, "payday-2-ultimate-trainer-6-server")}"`, "&&", npmCommand, "ci"].join(" "), execOptions);
 
     process.stdout.write(" OK\n");
 
     process.stdout.write("Creating install status file...");
 
-    fs.writeFile(path.join(__dirname, "installed"), "w");
+    await fs.writeFile(path.join(__dirname, "installed"), "w");
 
     process.stdout.write(" OK\n\n");
 

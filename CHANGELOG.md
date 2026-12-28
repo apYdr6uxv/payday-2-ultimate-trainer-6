@@ -1,5 +1,12 @@
 # Change Log
 
+## [6.6.0] - 2026-07-13
+
+### Changed
+
+- Replaced all installer `npm install` operations with deterministic `npm ci` installs
+- Verified clean lockfile-only installation for all three npm projects
+
 ## [6.5.0] - 2026-07-13
 
 ### Security
