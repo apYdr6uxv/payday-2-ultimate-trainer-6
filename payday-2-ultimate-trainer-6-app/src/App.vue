@@ -16,6 +16,29 @@ import { useSpawnStore } from "@/stores/spawn";
 import changeLogPath from "../../CHANGELOG.md";
 import creditsPath from "../../CREDITS.md";
 
+function parseSemanticVersion(value) {
+    if (typeof value !== "string") return null;
+    const match = value.match(/^v?(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?$/);
+    if (!match) return null;
+    return {
+        name: value,
+        parts: match.slice(1, 4).map(Number),
+        prerelease: match[4] || null
+    };
+}
+
+function compareSemanticVersions(left, right) {
+    for (let index = 0; index < left.parts.length; index++) {
+        if (left.parts[index] !== right.parts[index]) {
+            return left.parts[index] - right.parts[index];
+        }
+    }
+    if (left.prerelease === right.prerelease) return 0;
+    if (left.prerelease === null) return 1;
+    if (right.prerelease === null) return -1;
+    return left.prerelease.localeCompare(right.prerelease, undefined, { numeric: true });
+}
+
 import cerulean from "bootswatch/dist/cerulean/bootstrap.min.css?raw";
 import cosmo from "bootswatch/dist/cosmo/bootstrap.min.css?raw";
 import cyborg from "bootswatch/dist/cyborg/bootstrap.min.css?raw";
@@ -140,10 +163,15 @@ export default {
             }
 
             if (tags && Array.isArray(tags) && tags.length) {
-                const tag = tags[0];
+                const currentVersion = parseSemanticVersion(this.REPOSITORY_CURRENT_TAG);
+                const newerVersion = tags
+                    .map(tag => tag !== null && typeof tag === "object" ? parseSemanticVersion(tag.name) : null)
+                    .filter(version => version && currentVersion && compareSemanticVersions(version, currentVersion) > 0)
+                    .sort(compareSemanticVersions)
+                    .pop();
 
-                if (tag !== null && typeof tag === "object" && tag.name !== this.REPOSITORY_CURRENT_TAG) {
-                    this.repositoryNewTag = tag.name;
+                if (newerVersion) {
+                    this.repositoryNewTag = newerVersion.name;
 
                     const updateAvailableModalElement = document.getElementById("update-available-modal");
                     const updateAvailableModalInstance = new Modal(updateAvailableModalElement);

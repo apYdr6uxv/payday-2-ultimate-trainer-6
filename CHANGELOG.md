@@ -1,5 +1,12 @@
 # Change Log
 
+## [6.7.3] - 2026-07-13
+
+### Fixed
+
+- Changed the update checker from string inequality to semantic-version ordering
+- Older upstream 6.x tags can no longer be incorrectly presented as updates to Product 7
+
 ## [6.7.1] - 2026-07-13
 
 ### Fixed
