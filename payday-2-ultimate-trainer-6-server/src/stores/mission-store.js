@@ -5,6 +5,7 @@ module.exports = class MissionStore {
         enablePreventAlarmTriggering: false,
         enableSubdueOnAlert: false,
         enableSubdueOnDetection: false,
+        enableSubdueOnSuspicion: false,
         enableSubdueAggressiveEnemiesOnSight: false,
         enableKillUnsubduableAggressiveEnemiesOnSight: false,
         enableNoClip: false,

@@ -1,5 +1,13 @@
 # Change Log
 
+## [6.16.0] - 2026-07-18
+
+### Added
+
+- Added a host-only **Subdue on Suspicion** toggle and keybind
+  - Subdues character observers that reach confirmed suspicion or begin calling the police because of an environmental change
+  - Ignores fractional suspicion updates and non-character observers such as cameras
+
 ## [6.15.8] - 2026-07-18
 
 ### Added

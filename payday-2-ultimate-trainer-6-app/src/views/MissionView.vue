@@ -119,6 +119,9 @@ export default {
         setSubdueOnDetection() {
             this.callStore.addCall(["UT:setSubdueOnDetection", this.missionStore.enableSubdueOnDetection]);
         },
+        setSubdueOnSuspicion() {
+            this.callStore.addCall(["UT:setSubdueOnSuspicion", this.missionStore.enableSubdueOnSuspicion]);
+        },
         setSubdueAggressiveEnemiesOnSight() {
             this.callStore.addCall(["UT:setSubdueAggressiveEnemiesOnSight", this.missionStore.enableSubdueAggressiveEnemiesOnSight]);
         },
@@ -399,6 +402,10 @@ export default {
                                     <div class="form-check form-switch mt-3">
                                         <input id="enable-subdue-on-detection" v-model="missionStore.enableSubdueOnDetection" class="form-check-input" type="checkbox" :disabled="!mainStore.isServer" @change="setSubdueOnDetection">
                                         <label for="enable-subdue-on-detection" class="form-check-label">{{ $t("main.subdue_on_detection") }}</label>
+                                    </div>
+                                    <div class="form-check form-switch mt-3">
+                                        <input id="enable-subdue-on-suspicion" v-model="missionStore.enableSubdueOnSuspicion" class="form-check-input" type="checkbox" :disabled="!mainStore.isServer" @change="setSubdueOnSuspicion">
+                                        <label for="enable-subdue-on-suspicion" class="form-check-label">{{ $t("main.subdue_on_suspicion") }}</label>
                                     </div>
                                     <div class="form-check form-switch mt-3">
                                         <input id="enable-subdue-aggressive-enemies-on-sight" v-model="missionStore.enableSubdueAggressiveEnemiesOnSight" class="form-check-input" type="checkbox" :disabled="!mainStore.isServer" @change="setSubdueAggressiveEnemiesOnSight">

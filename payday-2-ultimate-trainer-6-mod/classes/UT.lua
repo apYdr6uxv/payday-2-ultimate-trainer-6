@@ -46,6 +46,7 @@ UT.xRayEnabled = false
 UT.preventAlarmTriggeringEnabled = false
 UT.subdueOnAlertEnabled = false
 UT.subdueOnDetectionEnabled = false
+UT.subdueOnSuspicionEnabled = false
 UT.subdueAggressiveEnemiesOnSightEnabled = false
 UT.killUnsubduableAggressiveEnemiesOnSightEnabled = false
 UT.killUnsubduableAggressiveEnemyIntentLog = {}
@@ -1464,6 +1465,42 @@ function UT:subdueUnitOnAlert(unit, alertType, feature)
     return subdued
 end
 
+function UT:subdueSuspicionObserver(unit, status)
+    if not UT.subdueOnSuspicionEnabled
+        or not UT.GameUtility:isServer()
+        or not UT.GameUtility:isUnitAlive(unit)
+        or (status ~= true and status ~= "calling") then
+        return false
+    end
+
+    local enemyManager = managers.enemy
+    if not enemyManager then
+        return false
+    end
+
+    local unitKey = unit:key()
+    local isCivilian = enemyManager:all_civilians()[unitKey] ~= nil
+    local isEnemy = enemyManager:all_enemies()[unitKey] ~= nil
+    if not isCivilian and not isEnemy then
+        return false
+    end
+
+    local subdued
+    if isCivilian then
+        subdued = UT:tieCivilian(unit)
+    else
+        subdued = UT:forcePoliceSurrender(unit)
+    end
+
+    if subdued and not isCivilian then
+        local base = unit:base()
+        local observerType = base and base._tweak_table or "unknown"
+        UT.Log:info("[subdue-on-suspicion][" .. tostring(observerType) .. "] subdued (" .. tostring(status) .. ")")
+    end
+
+    return subdued
+end
+
 function UT:hasVerifiedCriminalSight(attention, reaction, minimumReaction)
     return attention
         and attention.criminal_record
@@ -1824,6 +1861,11 @@ end
 function UT:setSubdueOnDetection(enabled)
     UT.subdueOnDetectionEnabled = enabled and true or false
     UT.Log:info("Subdue on Detection " .. (UT.subdueOnDetectionEnabled and "enabled" or "disabled"))
+end
+
+function UT:setSubdueOnSuspicion(enabled)
+    UT.subdueOnSuspicionEnabled = enabled and true or false
+    UT.Log:info("Subdue on Suspicion " .. (UT.subdueOnSuspicionEnabled and "enabled" or "disabled"))
 end
 
 function UT:setSubdueAggressiveEnemiesOnSight(enabled)

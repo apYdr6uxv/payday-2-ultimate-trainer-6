@@ -438,6 +438,14 @@ UT.Keybind.actions = {
             UT:sendStorePropertyValue("mission", "enableSubdueOnDetection", UT.subdueOnDetectionEnabled)
         end
     },
+    ["toggle-subdue-on-suspicion"] = {
+        conditions = { "is-in-heist", "is-server" },
+        callback = function()
+            UT.subdueOnSuspicionEnabled = not UT.subdueOnSuspicionEnabled
+            UT:setSubdueOnSuspicion(UT.subdueOnSuspicionEnabled)
+            UT:sendStorePropertyValue("mission", "enableSubdueOnSuspicion", UT.subdueOnSuspicionEnabled)
+        end
+    },
     ["toggle-subdue-aggressive-enemies-on-sight"] = {
         conditions = { "is-in-heist", "is-server" },
         callback = function()
