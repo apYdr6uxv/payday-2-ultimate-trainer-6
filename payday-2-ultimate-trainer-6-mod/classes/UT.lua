@@ -1004,6 +1004,7 @@ function UT:startTheHeist()
 end
 
 function UT:restartTheHeist()
+    UT:resetSubdueMissionToggles()
     managers.game_play_central:restart_the_game()
 end
 
@@ -1883,6 +1884,24 @@ end
 function UT:setKillUnsubduableAggressiveEnemiesOnSight(enabled)
     UT.killUnsubduableAggressiveEnemiesOnSightEnabled = enabled and true or false
     UT.Log:info("Kill Unsubduable Aggressive Enemies on Sight " .. (UT.killUnsubduableAggressiveEnemiesOnSightEnabled and "enabled" or "disabled"))
+end
+
+function UT:resetSubdueMissionToggles()
+    UT.killUnsubduableAggressiveEnemyIntentLog = {}
+    local toggles = {
+        { enabledProperty = "subdueOnAlertEnabled", storeProperty = "enableSubdueOnAlert" },
+        { enabledProperty = "subdueOnDetectionEnabled", storeProperty = "enableSubdueOnDetection" },
+        { enabledProperty = "subdueOnSuspicionEnabled", storeProperty = "enableSubdueOnSuspicion" },
+        { enabledProperty = "subdueAggressiveEnemiesOnSightEnabled", storeProperty = "enableSubdueAggressiveEnemiesOnSight" },
+        { enabledProperty = "killUnsubduableAggressiveEnemiesOnSightEnabled", storeProperty = "enableKillUnsubduableAggressiveEnemiesOnSight" }
+    }
+
+    for _, toggle in ipairs(toggles) do
+        UT[toggle.enabledProperty] = false
+        UT:sendStorePropertyValue("mission", toggle.storeProperty, false)
+    end
+
+    UT.Log:info("Subdue mission toggles reset for heist restart")
 end
 
 function UT:setNoClip(enabled, speed)

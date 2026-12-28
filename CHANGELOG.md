@@ -1,5 +1,11 @@
 # Change Log
 
+## [6.16.4] - 2026-07-18
+
+### Fixed
+
+- Reset all Subdue-related Mission toggles when restarting a heist
+
 ## [6.16.3] - 2026-07-18
 
 ### Fixed
