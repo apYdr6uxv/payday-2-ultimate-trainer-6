@@ -1,5 +1,11 @@
 # Change Log
 
+## [6.15.4] - 2026-07-18
+
+### Fixed
+
+- Deferred loading the subdue sound until SuperBLT's XAudio context is ready, preventing an early-heist XAudio crash
+
 ## [6.15.3] - 2026-07-18
 
 ### Fixed

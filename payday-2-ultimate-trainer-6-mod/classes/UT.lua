@@ -70,6 +70,7 @@ UT.wasInHeist = false
 UT.subdueSoundBuffer = nil
 UT.subdueSoundLastPlayedAt = nil
 UT.subdueSoundCooldownSeconds = 1.5
+UT.subdueSoundUnavailableLogged = false
 
 UT.addons = {}
 
@@ -1047,6 +1048,10 @@ function UT:tieCivilian(unit)
 end
 
 function UT:playSubdueSound()
+    if not UT:initializeSubdueSound() then
+        return false
+    end
+
     local mainTimer = TimerManager and TimerManager:main()
     if not mainTimer then
         return false
@@ -1075,6 +1080,18 @@ function UT:playSubdueSound()
     end
 
     UT.subdueSoundLastPlayedAt = now
+    return true
+end
+
+function UT:initializeSubdueSound()
+    if not XAudio or not XAudio.Buffer or not XAudio.Source then
+        if not UT.subdueSoundUnavailableLogged then
+            UT.subdueSoundUnavailableLogged = true
+            UT.Log:warning("Subdue sound unavailable: XAudio was not loaded")
+        end
+        return false
+    end
+
     return true
 end
 
