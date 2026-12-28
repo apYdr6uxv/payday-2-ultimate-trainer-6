@@ -161,7 +161,7 @@ end
 
 function UT:stopServer()
     local rootPath = UT.rootPath:gsub("/", "\\")
-    os.execute("node \"" .. rootPath .. "\\index.js\" stop")
+    os.execute("cmd.exe /c start /MIN node \"" .. rootPath .. "\\index.js\" stop")
 end
 
 function UT:requestCalls()

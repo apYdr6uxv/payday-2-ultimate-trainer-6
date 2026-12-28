@@ -1,5 +1,12 @@
 # Change Log
 
+## [6.8.6] - 2026-07-13
+
+### Fixed
+
+- Detached the normal main-menu stop helper from PAYDAY's Lua main thread to avoid a visible game freeze during Exit/Alt+F4
+- The stop helper now runs in an independent minimized process that survives the game closing
+
 ## [6.8.5] - 2026-07-13
 
 ### Fixed
