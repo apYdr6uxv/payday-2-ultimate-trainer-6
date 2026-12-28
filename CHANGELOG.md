@@ -1,5 +1,11 @@
 # Change Log
 
+## [6.15.8] - 2026-07-18
+
+### Added
+
+- Added a configurable replacement for the local suspicion meter's fully-detected stinger, using the configured subdue sound while preserving the meter's visuals and other audio
+
 ## [6.15.7] - 2026-07-18
 
 ### Added

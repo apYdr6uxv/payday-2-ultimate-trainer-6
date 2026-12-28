@@ -2,7 +2,7 @@
     "name": "Ultimate Trainer 6",
     "description": "Ultimate Trainer 6",
     "author": "Forked original work by: Pierre Josselin",
-    "version": "6.15.7",
+    "version": "6.15.8",
     "blt_version": 2,
     "hooks": [
         {
@@ -16,6 +16,10 @@
         {
             "hook_id": "lib/managers/menumanager",
             "script_path": "payday-2-ultimate-trainer-6-mod/hooks/lib/managers/menumanager.lua"
+        },
+        {
+            "hook_id": "lib/managers/hud/hudsuspicion",
+            "script_path": "payday-2-ultimate-trainer-6-mod/hooks/lib/managers/hud/hudsuspicion.lua"
         },
         {
             "hook_id": "lib/managers/skilltreemanager",
