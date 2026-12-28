@@ -1,5 +1,11 @@
 # Change Log
 
+## [6.16.3] - 2026-07-18
+
+### Fixed
+
+- Reconnect an already-open trainer tab after a PAYDAY restart by loading the current launch's frontend and control token before connecting
+
 ## [6.16.2] - 2026-07-18
 
 ### Added

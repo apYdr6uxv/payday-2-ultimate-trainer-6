@@ -11,6 +11,7 @@ import { useSpawnStore } from "@/stores/spawn";
 let ws = null;
 let authToken = null;
 const connected = ref(false);
+const RECONNECT_AFTER_RELOAD_KEY = "ut-reconnect-after-reload";
 
 export function captureAuthToken() {
     const fragment = new URLSearchParams(window.location.hash.slice(1));
@@ -24,8 +25,8 @@ export function captureAuthToken() {
     return Boolean(authToken);
 }
 
-async function ensureAuthToken() {
-    if (authToken || captureAuthToken()) return true;
+async function ensureAuthToken({ refresh = false } = {}) {
+    if (!refresh && (authToken || captureAuthToken())) return true;
 
     try {
         const response = await fetch("/.auth-token", { cache: "no-store" });
@@ -43,6 +44,12 @@ export function getWebSocket() {
     return ws;
 }
 
+export function consumeReconnectAfterReload() {
+    const shouldReconnect = window.sessionStorage.getItem(RECONNECT_AFTER_RELOAD_KEY) === "true";
+    window.sessionStorage.removeItem(RECONNECT_AFTER_RELOAD_KEY);
+    return shouldReconnect;
+}
+
 export async function createWebSocket(options) {
     const appStore = useAppStore();
     const mainStore = useMainStore();
@@ -52,10 +59,23 @@ export async function createWebSocket(options) {
     const missionStore = useMissionStore();
     const spawnStore = useSpawnStore();
 
-    if (!await ensureAuthToken()) {
+    const previousAuthToken = authToken;
+
+    // The launcher rotates this token whenever PAYDAY starts. Always reload it
+    // before connecting so an already-open browser tab can reconnect after a
+    // game restart without retaining the previous launch's credential.
+    if (!await ensureAuthToken({ refresh: true })) {
         if (options.connectionErrorCallback) {
             options.connectionErrorCallback();
         }
+        return;
+    }
+
+    // A changed token means this tab survived a launcher restart. Reload once
+    // to obtain the current frontend bundle as well as the current credential.
+    if (previousAuthToken && previousAuthToken !== authToken) {
+        window.sessionStorage.setItem(RECONNECT_AFTER_RELOAD_KEY, "true");
+        window.location.reload();
         return;
     }
 

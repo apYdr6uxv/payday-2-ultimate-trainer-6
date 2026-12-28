@@ -1,7 +1,7 @@
 <script>
 import Modal from "bootstrap/js/dist/modal";
 
-import { captureAuthToken, createWebSocket } from "@/web-socket";
+import { captureAuthToken, consumeReconnectAfterReload, createWebSocket } from "@/web-socket";
 
 export default {
     data() {
@@ -22,7 +22,11 @@ export default {
         document.getElementById("app").style.height = "100%";
 
         const connectionFailedModalElement = document.getElementById("connection-failed-modal");
-        this.connectionFailedModalInstance = new Modal(connectionFailedModalElement)
+        this.connectionFailedModalInstance = new Modal(connectionFailedModalElement);
+
+        if (consumeReconnectAfterReload()) {
+            this.connect();
+        }
     },
     beforeUnmount() {
         document.documentElement.style.height = null;
