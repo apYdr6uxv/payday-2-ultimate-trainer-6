@@ -1,5 +1,11 @@
 # Change Log
 
+## [6.4.2] - 2026-07-13
+
+### Fixed
+
+- Reapply saved cheat settings after respawning, restarting, or entering another heist
+
 ## [6.4.1] - 2026-07-13
 
 ### Fixed

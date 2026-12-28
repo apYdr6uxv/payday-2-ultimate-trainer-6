@@ -80,6 +80,8 @@ function UT:update()
                 if UT.enableNoClip then
                     UT:updateNoClip(UT.noClipSpeed)
                 end
+            else
+                UT.playerUnitAliveEventTriggered = false
             end
 
             if UT.environment then
@@ -95,7 +97,11 @@ function UT:update()
             if UT.Build.pickedUnit then
                 UT.Build:drawPickedUnit()
             end
+        else
+            UT.playerUnitAliveEventTriggered = false
         end
+    else
+        UT.playerUnitAliveEventTriggered = false
     end
 
     UT.Keybind:update()
