@@ -12,6 +12,9 @@ UT.enableNoClip = false
 UT.noClipSpeed = nil
 UT.playerUnitAliveEventTriggered = false
 UT.carryVerifyDisabled = false
+UT.sawDeviceDeniedLevels = {
+    jolly = true
+}
 
 UT.xRayEnabled = false
 UT.preventAlarmTriggeringEnabled = false
@@ -1339,6 +1342,12 @@ function UT:placeDrills()
 end
 
 function UT:placeSawDevices()
+    local levelId = Global.game_settings and Global.game_settings.level_id
+    if levelId and UT.sawDeviceDeniedLevels[levelId] then
+        UT.Log:debug("Saw-device placement blocked for level: " .. tostring(levelId))
+        return
+    end
+
     UT.GameUtility:interactFromTable(UT.interactions["place-drills"], {
         maxInteractions = 1,
         filter = function(unit)

@@ -1,5 +1,12 @@
 # Change Log
 
+## [6.9.1] - 2026-07-13
+
+### Fixed
+
+- Blocked the separate saw-device placement helper on level `jolly`
+- Added an extensible level-ID denylist for mission-specific saw safety guards
+
 ## [6.9.0] - 2026-07-13
 
 ### Added
