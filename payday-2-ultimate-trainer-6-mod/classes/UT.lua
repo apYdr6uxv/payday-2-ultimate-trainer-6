@@ -12,6 +12,7 @@ UT.enableNoClip = false
 UT.noClipSpeed = nil
 UT.playerUnitAliveEventTriggered = false
 UT.carryVerifyDisabled = false
+UT.sawLimitationNotifiedLevelId = nil
 UT.sawDeviceDeniedLevels = {
     jolly = true
 }
@@ -102,9 +103,11 @@ function UT:update()
             end
         else
             UT.playerUnitAliveEventTriggered = false
+            UT.sawLimitationNotifiedLevelId = nil
         end
     else
         UT.playerUnitAliveEventTriggered = false
+        UT.sawLimitationNotifiedLevelId = nil
     end
 
     UT.Keybind:update()
@@ -321,6 +324,22 @@ end
 
 function UT:playerUnitAliveEvent()
     UT.playerUnitAliveEventTriggered = true
+
+    local levelId = Global.game_settings and Global.game_settings.level_id
+    if levelId and UT.sawDeviceDeniedLevels[levelId] and UT.sawLimitationNotifiedLevelId ~= levelId then
+        UT.sawLimitationNotifiedLevelId = levelId
+        managers.system_menu:show({
+            id = "ultimate_trainer_saw_limitation",
+            title = managers.localization:text("ultimate_trainer_saw_limitation_title"),
+            text = managers.localization:text("ultimate_trainer_saw_limitation_jolly"),
+            button_list = {
+                {
+                    text = managers.localization:text("dialog_ok"),
+                    is_cancel_button = true
+                }
+            }
+        })
+    end
 
     if UT:getSetting("enable-god-mode") then
         UT:setGodMode(true)

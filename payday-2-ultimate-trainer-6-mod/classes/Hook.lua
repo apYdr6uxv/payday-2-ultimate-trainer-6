@@ -5,7 +5,11 @@ function UT.Hook:localizationManager()
     function LocalizationManager:init(...)
         LocalizationManager.orig.init(self, ...)
 
-        self:add_localized_strings({ ultimate_trainer = "Ultimate Trainer" }, true)
+        self:add_localized_strings({
+            ultimate_trainer = "Ultimate Trainer",
+            ultimate_trainer_saw_limitation_title = "Saw placement limitation",
+            ultimate_trainer_saw_limitation_jolly = "Automated saw-device placement is disabled on this mission because it can break mission progression. Place and operate mission saws normally."
+        }, true)
     end
 end
 

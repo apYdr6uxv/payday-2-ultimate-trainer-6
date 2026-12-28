@@ -1,5 +1,12 @@
 # Change Log
 
+## [6.10.0] - 2026-07-13
+
+### Added
+
+- Added an in-game warning after level `jolly` loads explaining that automated saw-device placement is disabled to protect mission progression
+- The warning appears once per heist load, after the player becomes active
+
 ## [6.9.1] - 2026-07-13
 
 ### Fixed
