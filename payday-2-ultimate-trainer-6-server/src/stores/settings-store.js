@@ -50,6 +50,9 @@ module.exports = class SettingsStore {
         enablePauseStatsPublishing: false,
         enableHideModList: false,
 
+        // Mission
+        favoriteMissionToggles: {},
+
         // Keybinds
         keybinds: []
     };
@@ -92,6 +95,7 @@ module.exports = class SettingsStore {
         vehiclesToLoad: "vehicles-to-load",
         enablePauseStatsPublishing: "enable-pause-stats-publishing",
         enableHideModList: "enable-hide-mod-list",
+        favoriteMissionToggles: "favorite-mission-toggles",
         keybinds: "keybinds"
     };
 

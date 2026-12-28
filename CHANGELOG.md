@@ -1,5 +1,15 @@
 # Change Log
 
+## [6.16.5] - 2026-07-18
+
+### Added
+
+- Added a persisted **Favourite mission toggles** preset
+  - Save the current Mission toggle selection, then reapply it in any hosted heist
+  - Saves and applies only toggles that are on, leaving all other Mission toggles unchanged
+  - Shows the toggles saved in the preset
+  - Lets you remove individual saved-on toggles directly from the preset
+
 ## [6.16.4] - 2026-07-18
 
 ### Fixed

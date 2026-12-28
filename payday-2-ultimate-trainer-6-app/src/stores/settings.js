@@ -54,6 +54,9 @@ export const useSettingsStore = defineStore("settings", {
         enablePauseStatsPublishing: false,
         enableHideModList: false,
 
+        // Mission
+        favoriteMissionToggles: {},
+
         // Keybinds
         keybinds: []
     }),

@@ -3,6 +3,7 @@ import { useMainStore } from "@/stores/main";
 import { useCallStore } from "@/stores/calls";
 import { useSettingsStore } from "@/stores/settings";
 import { useMissionStore } from "@/stores/mission";
+import { getWebSocket } from "@/web-socket";
 
 import NavBar from "@/components/NavBar.vue";
 import AntiCheatDetectedIcon from "@/components/icons/AntiCheatDetectedIcon.vue";
@@ -10,6 +11,50 @@ import BugIcon from "@/components/icons/BugIcon.vue";
 
 import bags from "@/data/bags.json";
 import specialEquipment from "@/data/special-equipment.json";
+
+const favoriteMissionToggleActions = [
+    ["enableXRay", "setXRay"],
+    ["enablePreventAlarmTriggering", "setPreventAlarmTriggering"],
+    ["enableSubdueOnAlert", "setSubdueOnAlert"],
+    ["enableSubdueOnDetection", "setSubdueOnDetection"],
+    ["enableSubdueOnSuspicion", "setSubdueOnSuspicion"],
+    ["enableSubdueAggressiveEnemiesOnSight", "setSubdueAggressiveEnemiesOnSight"],
+    ["enableKillUnsubduableAggressiveEnemiesOnSight", "setKillUnsubduableAggressiveEnemiesOnSight"],
+    ["enableNoClip", "setNoClip"],
+    ["enableInvisiblePlayer", "setInvisiblePlayer"],
+    ["enableDisableAI", "setDisableAI"],
+    ["enableDisableCameras", "setDisableCameras"],
+    ["enableRemoveTeamAI", "setRemoveTeamAI"],
+    ["enableSuspendPointOfNoReturnTimer", "setSuspendPointOfNoReturnTimer"],
+    ["enableUnlimitedPagers", "setUnlimitedPagers"],
+    ["enableAutoAnswerPagers", "setAutoAnswerPagers"],
+    ["enableInstantDrilling", "setInstantDrilling"],
+    ["enableCarryStacker", "setCarryStacker"],
+    ["enableNoCivilianKillPenalty", "setNoCivilianKillPenalty"],
+    ["enableSlowMotion", "setSlowMotion"]
+];
+
+const favoriteMissionToggleLabels = {
+    enableXRay: "x_ray",
+    enablePreventAlarmTriggering: "prevent_alarm_triggering",
+    enableSubdueOnAlert: "subdue_on_alert",
+    enableSubdueOnDetection: "subdue_on_detection",
+    enableSubdueOnSuspicion: "subdue_on_suspicion",
+    enableSubdueAggressiveEnemiesOnSight: "subdue_aggressive_enemies_on_sight",
+    enableKillUnsubduableAggressiveEnemiesOnSight: "kill_unsubduable_aggressive_enemies_on_sight",
+    enableNoClip: "no_clip",
+    enableInvisiblePlayer: "invisible_player",
+    enableDisableAI: "disable_ai",
+    enableDisableCameras: "disable_cameras",
+    enableRemoveTeamAI: "remove_team_ai",
+    enableSuspendPointOfNoReturnTimer: "suspend_point_of_no_return_timer",
+    enableUnlimitedPagers: "unlimited_pagers",
+    enableAutoAnswerPagers: "auto_answer_pagers",
+    enableInstantDrilling: "instant_drilling",
+    enableCarryStacker: "carry_multiple_bags",
+    enableNoCivilianKillPenalty: "no_civilian_kill_penalty",
+    enableSlowMotion: "slow_motion"
+};
 
 export default {
     components: {
@@ -24,6 +69,18 @@ export default {
         };
     },
     computed: {
+        hasFavoriteMissionToggles() {
+            return this.savedFavoriteMissionToggles.length > 0;
+        },
+        savedFavoriteMissionToggles() {
+            const favoriteMissionToggles = this.settingsStore.favoriteMissionToggles || {};
+            return favoriteMissionToggleActions
+                .filter(([propertyName]) => favoriteMissionToggles[propertyName] === true)
+                .map(([propertyName]) => ({
+                    propertyName,
+                    label: this.$t(`main.${favoriteMissionToggleLabels[propertyName]}`)
+                }));
+        },
         filteredBags() {
             if (!this.bagSearch) {
                 const bags = [...this.bags];
@@ -161,6 +218,46 @@ export default {
         setNoCivilianKillPenalty() {
             this.callStore.addCall(["UT:setNoCivilianKillPenalty", this.missionStore.enableNoCivilianKillPenalty]);
         },
+        saveFavoriteMissionToggles() {
+            this.settingsStore.favoriteMissionToggles = Object.fromEntries(
+                favoriteMissionToggleActions
+                    .filter(([propertyName]) => this.missionStore[propertyName] === true)
+                    .map(([propertyName]) => [propertyName, true])
+            );
+        },
+        removeFavoriteMissionToggle(propertyName) {
+            const favoriteMissionToggles = this.settingsStore.favoriteMissionToggles || {};
+            this.settingsStore.favoriteMissionToggles = Object.fromEntries(
+                favoriteMissionToggleActions
+                    .filter(([savedPropertyName]) => savedPropertyName !== propertyName && favoriteMissionToggles[savedPropertyName] === true)
+                    .map(([savedPropertyName]) => [savedPropertyName, true])
+            );
+        },
+        applyFavoriteMissionToggles() {
+            const favoriteMissionToggles = this.settingsStore.favoriteMissionToggles || {};
+            const savedToggleActions = favoriteMissionToggleActions
+                .filter(([propertyName]) => favoriteMissionToggles[propertyName] === true);
+            const state = Object.fromEntries(
+                savedToggleActions.map(([propertyName]) => [propertyName, true])
+            );
+
+            if (Object.keys(favoriteMissionToggles).length !== Object.keys(state).length) {
+                this.settingsStore.favoriteMissionToggles = state;
+            }
+
+            this.missionStore.setState(state);
+            getWebSocket().send(JSON.stringify({
+                type: "store",
+                data: {
+                    name: "mission",
+                    state: this.missionStore.$state
+                }
+            }));
+
+            for (const [, methodName] of savedToggleActions) {
+                this[methodName]();
+            }
+        },
         openDoors() {
             this.callStore.addCall(["UT:openDoors"]);
         },
@@ -292,6 +389,24 @@ export default {
                         </div>
                     </div>
                 </fieldset>
+                <div class="d-flex flex-wrap align-items-center gap-2 mt-4">
+                    <span class="me-2">{{ $t("main.favorite_mission_toggles") }}</span>
+                    <button class="btn btn-secondary" :disabled="!mainStore.isInHeist || !mainStore.isServer" @click="saveFavoriteMissionToggles">{{ $t("main.save_current_toggles") }}</button>
+                    <button class="btn btn-primary" :disabled="!mainStore.isInHeist || !mainStore.isServer || !hasFavoriteMissionToggles" @click="applyFavoriteMissionToggles">{{ $t("main.apply_saved_toggles") }}</button>
+                </div>
+                <div class="border rounded p-3 mt-3">
+                    <template v-if="hasFavoriteMissionToggles">
+                        <div class="text-body-secondary small mb-2">{{ $t("main.saved_favorite_mission_toggles") }}</div>
+                        <div v-if="savedFavoriteMissionToggles.length" class="d-flex flex-wrap gap-2">
+                            <span v-for="toggle in savedFavoriteMissionToggles" :key="toggle.propertyName" class="badge text-bg-primary d-inline-flex align-items-center">
+                                {{ toggle.label }}
+                                <button type="button" class="btn btn-link btn-sm text-white p-0 ms-2 favorite-toggle-remove" :aria-label="$t('main.remove_from_favorite_mission_toggles')" @click="removeFavoriteMissionToggle(toggle.propertyName)">&times;</button>
+                            </span>
+                        </div>
+                        <div class="text-body-secondary small mt-2">{{ $t("main.other_mission_toggles_unchanged") }}</div>
+                    </template>
+                    <div v-else class="text-body-secondary">{{ $t("main.no_favorite_mission_toggles_saved") }}</div>
+                </div>
                 <ul class="nav nav-tabs mt-4">
                     <li class="nav-item">
                         <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#general-tab">{{ $t("main.general") }}</button>
@@ -629,5 +744,10 @@ th {
     top: 0;
     z-index: 1;
     position: sticky;
+}
+
+.favorite-toggle-remove {
+    line-height: 1;
+    text-decoration: none;
 }
 </style>
