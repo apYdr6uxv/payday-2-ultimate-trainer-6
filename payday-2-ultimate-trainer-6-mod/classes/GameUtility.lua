@@ -224,10 +224,12 @@ function UT.GameUtility:teleportPlayer(position, rotation)
     managers.player:warp_to(position, rotation)
 end
 
-function UT.GameUtility:interactFromTable(table)
+function UT.GameUtility:interactFromTable(table, opts)
     if not table then
         return
     end
+
+    opts = opts or {}
 
     local isMaskOff = UT.GameUtility:getPlayerState() == "mask_off"
 
@@ -243,7 +245,7 @@ function UT.GameUtility:interactFromTable(table)
         end
 
         local key = unit:name():key()
-        if UT.Utility:inTable(key, table) then
+        if UT.Utility:inTable(key, table) and (not opts.filter or opts.filter(unit, key)) then
             unit:interaction():interact(playerUnit)
         end
 

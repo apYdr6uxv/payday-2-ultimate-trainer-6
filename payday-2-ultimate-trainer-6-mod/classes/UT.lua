@@ -1327,7 +1327,12 @@ function UT:hackComputers()
 end
 
 function UT:placeDrills()
-    UT.GameUtility:interactFromTable(UT.interactions["place-drills"])
+    UT.GameUtility:interactFromTable(UT.interactions["place-drills"], {
+        filter = function(unit)
+            local base = unit and unit.base and unit:base()
+            return not (base and base.is_saw)
+        end
+    })
 end
 
 function UT:pickUpPackages()

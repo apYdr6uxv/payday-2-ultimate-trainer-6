@@ -1,5 +1,11 @@
 # Change Log
 
+## [6.8.8] - 2026-07-13
+
+### Fixed
+
+- Prevented the bulk drill placement helper from targeting saw mission devices, which could place the same saw on multiple cars and break the normal finish interaction flow
+
 ## [6.8.7] - 2026-07-13
 
 ### Security
