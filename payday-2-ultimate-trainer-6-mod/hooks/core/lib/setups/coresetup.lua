@@ -28,7 +28,7 @@ dofile(modPath .. "/classes/Utility.lua")
 UT_APP_URL = "http://127.0.0.1:1140"
 UT_SERVER_URL = "http://127.0.0.1:1139"
 UT_CONTROL_SERVER_URL = "http://127.0.0.1:1141"
-UT_CALLS_REQUESTS_PER_SECOND = 10
+UT_CALLS_REQUESTS_PER_SECOND = 2
 UT_LOG_LEVEL = UT.Log.INFO
 
 dofile(modPath .. "/config.lua")

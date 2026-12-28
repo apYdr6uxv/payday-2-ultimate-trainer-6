@@ -66,6 +66,7 @@ UT.interactions = {}
 UT.vehicles = {}
 UT.pendingDetectionSurrenders = {}
 UT.pendingPoliceSurrenderCompletions = {}
+UT.wasInHeist = false
 UT.subdueSoundBuffer = nil
 UT.subdueSoundLastPlayedAt = nil
 UT.subdueSoundCooldownSeconds = 1.5
@@ -109,8 +110,14 @@ function UT:update()
         UT:requestCalls()
     end
 
+    local isInHeist = UT.GameUtility:isInHeist()
+    if UT.wasInHeist and not isInHeist then
+        UT:clearPendingSubdueCallbacks()
+    end
+    UT.wasInHeist = isInHeist
+
     if UT.GameUtility:isInGame() then
-        if UT.GameUtility:isInHeist() then
+        if isInHeist then
             if UT.GameUtility:isPlayerUnitAlive() then
                 if not UT.playerUnitAliveEventTriggered then
                     UT:playerUnitAliveEvent()
@@ -153,6 +160,11 @@ function UT:update()
             UT.Utility:evaluateCode(addon.code)
         end
     end
+end
+
+function UT:clearPendingSubdueCallbacks()
+    UT.pendingDetectionSurrenders = {}
+    UT.pendingPoliceSurrenderCompletions = {}
 end
 
 function UT:loadUltimateTrainerMenuButton()
@@ -1100,11 +1112,64 @@ function UT:isPoliceSurrenderCompletionPending(unit)
         and UT.pendingPoliceSurrenderCompletions[unit:key()] ~= nil
 end
 
-function UT:forcePoliceSurrender(unit)
-    local brain = UT.GameUtility:isUnitAlive(unit) and unit:brain() or nil
+function UT:formatPoliceSurrenderState(state)
+    return "logic=" .. tostring(state.logicName)
+        .. ", data=" .. tostring(state.logicDataName)
+        .. "@" .. tostring(state.logicDataIdentity)
+        .. ", objective=" .. tostring(state.objectiveType)
+end
+
+function UT:formatPoliceSurrenderUnitIdentity(unit)
+    return "[" .. tostring(UT:getEnemyCopType(unit))
+        .. "][unit=" .. tostring(unit:key()) .. "]"
+end
+
+-- CopBrain:set_objective immediately dispatches to the current logic. The
+-- deferred Travel callback must additionally prove that no logic handoff is
+-- in progress; immediate Idle/Attack calls already run on the active logic's
+-- update stack and only need a usable current/target logic.
+function UT:getPoliceSurrenderReadiness(unit, requireStableLogic)
+    local state = UT:getPoliceSurrenderState(unit)
+    local brain = state.brain
+    local logicData = state.logicData
+    local currentLogic = state.currentLogic
+
+    if not brain then
+        return false, "missing brain", true, state
+    end
+
+    if brain.is_active and not brain:is_active() then
+        return false, "inactive brain", false, state
+    end
+
+    if not logicData or not currentLogic then
+        return false, "missing current logic", requireStableLogic and true or false, state
+    end
+
+    if requireStableLogic and (not state.logicName
+        or not state.logicDataName
+        or state.logicName ~= state.logicDataName
+        or logicData.logic ~= currentLogic) then
+        return false, "logic transition in progress", true, state
+    end
+
+    if not brain.get_logic_by_name or not brain:get_logic_by_name("intimidated") then
+        return false, "no intimidated logic", false, state
+    end
+
+    if type(currentLogic.on_new_objective) ~= "function" then
+        return false, "current logic cannot replace its objective", false, state
+    end
+
+    return true, nil, false, state
+end
+
+function UT:forcePoliceSurrender(unit, requireStableLogic)
+    local ready, reason, _, state = UT:getPoliceSurrenderReadiness(unit, requireStableLogic)
+    local brain = state.brain
     local playerUnit = UT.GameUtility:getPlayerUnit()
-    if not brain or not playerUnit then
-        return false, "missing brain or player", UT:getPoliceSurrenderState(unit)
+    if not ready or not playerUnit then
+        return false, reason or "missing player", state
     end
 
     brain:set_objective({
@@ -1214,24 +1279,89 @@ function UT:queuePoliceSurrender(unit, callbackId, isEnabled, onSubdued)
         return true, false
     end
 
-    UT.pendingDetectionSurrenders[unitKey] = true
+    local pending = {
+        attempts = 0,
+        queuedState = UT:getPoliceSurrenderState(unit)
+    }
     local delayedCallbackId = callbackId .. tostring(unitKey)
+    UT.pendingDetectionSurrenders[unitKey] = pending
 
-    enemyManager:add_delayed_clbk(delayedCallbackId, function()
-        if not UT.pendingDetectionSurrenders[unitKey] then
+    local function clearPending(reason, state)
+        if UT.pendingDetectionSurrenders[unitKey] ~= pending then
             return
         end
 
         UT.pendingDetectionSurrenders[unitKey] = nil
+        if reason then
+            UT.Log:info("Deferred police surrender skipped for " .. UT:formatPoliceSurrenderUnitIdentity(unit)
+                .. " (" .. reason
+                .. "; queued " .. UT:formatPoliceSurrenderState(pending.queuedState)
+                .. "; current " .. UT:formatPoliceSurrenderState(state or UT:getPoliceSurrenderState(unit))
+                .. ")")
+        end
+    end
 
-        if not isEnabled() or not UT.GameUtility:isUnitAlive(unit) then
+    local attempt
+    local function scheduleAttempt(delay)
+        local currentGameTimer = TimerManager and TimerManager:game()
+        if not currentGameTimer then
+            clearPending("game timer unavailable")
+            return false
+        end
+
+        enemyManager:add_delayed_clbk(delayedCallbackId, attempt, currentGameTimer:time() + delay)
+        return true
+    end
+
+    attempt = function()
+        if UT.pendingDetectionSurrenders[unitKey] ~= pending then
             return
         end
 
-        if UT:forcePoliceSurrender(unit) then
-            onSubdued(unit)
+        if not isEnabled() then
+            clearPending("feature disabled")
+            return
         end
-    end, gameTimer:time() + 0.1)
+
+        if not UT.GameUtility:isUnitAlive(unit) then
+            clearPending("unit no longer alive")
+            return
+        end
+
+        local ready, reason, retryable, state = UT:getPoliceSurrenderReadiness(unit, true)
+        if not ready then
+            if retryable and pending.attempts < 3 then
+                pending.attempts = pending.attempts + 1
+                UT.Log:info("Deferred police surrender retry " .. tostring(pending.attempts)
+                    .. " for " .. UT:formatPoliceSurrenderUnitIdentity(unit)
+                    .. " (" .. reason
+                    .. "; queued " .. UT:formatPoliceSurrenderState(pending.queuedState)
+                    .. "; current " .. UT:formatPoliceSurrenderState(state)
+                    .. ")")
+                scheduleAttempt(0.05)
+            else
+                clearPending(reason, state)
+            end
+            return
+        end
+
+        -- Clear before changing objective: a failed or interrupted handoff must
+        -- never leave a stale entry that suppresses later Travel detections.
+        UT.pendingDetectionSurrenders[unitKey] = nil
+        if UT:forcePoliceSurrender(unit, true) then
+            onSubdued(unit)
+        else
+            UT.Log:info("Deferred police surrender skipped for " .. UT:formatPoliceSurrenderUnitIdentity(unit)
+                .. " (state changed before objective handoff"
+                .. "; queued " .. UT:formatPoliceSurrenderState(pending.queuedState)
+                .. "; current " .. UT:formatPoliceSurrenderState(UT:getPoliceSurrenderState(unit))
+                .. ")")
+        end
+    end
+
+    if not scheduleAttempt(0.1) then
+        return false, false
+    end
 
     return true, true
 end

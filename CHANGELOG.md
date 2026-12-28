@@ -1,5 +1,13 @@
 # Change Log
 
+## [6.15.3] - 2026-07-18
+
+### Fixed
+
+- Hardened deferred Travel police surrender against AI logic handoffs
+  - Subdue on Detection and Subdue Aggressive Enemies on Sight now retry only a transient logic transition, then safely abandon unsupported or unstable units instead of forcing an invalid objective transition
+  - Deferred callback state is cleared on completion, skip, feature disable, unit loss, and heist exit
+
 ## [6.15.2] - 2026-07-18
 
 ### Added
