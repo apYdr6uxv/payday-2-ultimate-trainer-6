@@ -66,6 +66,9 @@ UT.interactions = {}
 UT.vehicles = {}
 UT.pendingDetectionSurrenders = {}
 UT.pendingPoliceSurrenderCompletions = {}
+UT.subdueSoundBuffer = nil
+UT.subdueSoundLastPlayedAt = nil
+UT.subdueSoundCooldownSeconds = 1.5
 
 UT.addons = {}
 
@@ -1023,7 +1026,44 @@ function UT:tieCivilian(unit)
     brain._current_logic.on_intimidated(brain._logic_data, UT.maxInteger, UT.GameUtility:getPlayerUnit(), true)
     brain:on_tied(UT.GameUtility:getPlayerUnit())
 
-    return brain:is_tied()
+    local tied = brain:is_tied()
+    if tied then
+        UT:playSubdueSound()
+    end
+
+    return tied
+end
+
+function UT:playSubdueSound()
+    local mainTimer = TimerManager and TimerManager:main()
+    if not mainTimer then
+        return false
+    end
+
+    local now = mainTimer:time()
+    if UT.subdueSoundLastPlayedAt and now - UT.subdueSoundLastPlayedAt < UT.subdueSoundCooldownSeconds then
+        return false
+    end
+
+    if not UT.subdueSoundBuffer then
+        local soundFile = UT_SUBDUE_SOUND_FILE or "assets/sounds/rizz.ogg"
+        local ok, bufferOrError = pcall(XAudio.Buffer.new, XAudio.Buffer, UT.modPath .. "/" .. soundFile)
+        if not ok then
+            UT.Log:error("Could not load subdue sound: " .. tostring(bufferOrError))
+            return false
+        end
+
+        UT.subdueSoundBuffer = bufferOrError
+    end
+
+    local ok, sourceOrError = pcall(XAudio.Source.new, XAudio.Source, UT.subdueSoundBuffer)
+    if not ok then
+        UT.Log:error("Could not play subdue sound: " .. tostring(sourceOrError))
+        return false
+    end
+
+    UT.subdueSoundLastPlayedAt = now
+    return true
 end
 
 function UT:getPoliceSurrenderState(unit)
@@ -1078,6 +1118,7 @@ function UT:forcePoliceSurrender(unit)
     local surrendered = brain:surrendered()
     if surrendered then
         UT:queuePoliceSurrenderCompletion(unit)
+        UT:playSubdueSound()
     end
 
     return surrendered, surrendered and nil or "surrender objective was not accepted", UT:getPoliceSurrenderState(unit)

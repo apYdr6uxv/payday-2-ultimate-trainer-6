@@ -1,5 +1,11 @@
 # Change Log
 
+## [6.15.2] - 2026-07-18
+
+### Added
+
+- Successful subdue effects now play a configurable bundled sound effect, with a brief cooldown to avoid stacking during large spawn waves
+
 ## [6.15.1] - 2026-07-18
 
 ### Fixed
