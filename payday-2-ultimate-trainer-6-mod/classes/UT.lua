@@ -97,6 +97,23 @@ UT.unsubduableAggressiveEnemyCopTypes = {
     bolivian_indoors_mex = true
 }
 
+-- Standard specials are intentional targets. Most carry the generic special
+-- tag; this list covers variants whose base tag is absent or inconsistent.
+UT.unsubduableAggressiveEnemySpecialCopTypes = {
+    shield = true,
+    marshal_shield = true,
+    tank = true,
+    tank_hw = true,
+    tank_medic = true,
+    tank_mini = true,
+    spooc = true,
+    taser = true,
+    medic = true,
+    sniper = true,
+    heavy_swat_sniper = true,
+    marshal_marksman = true
+}
+
 UT.unsubduableAggressiveEnemyBossCopTypes = {
     captain = true,
     phalanx_minion = true,
@@ -1702,18 +1719,19 @@ function UT:isEligibleUnsubduableAggressiveEnemy(unit)
         return false, "cool"
     end
 
-    if base and base.has_tag and base:has_tag("special") then
-        return false, "special"
-    end
-
+    -- Standard specials are intentionally handled by this fallback. Ordinary
+    -- enemies still need the side-effect-free missing/disabled surrender
+    -- preset; neither branch probes a surrender objective.
+    local isStandardSpecial = (base and base.has_tag and base:has_tag("special"))
+        or UT.unsubduableAggressiveEnemySpecialCopTypes[copType]
     local isKnownUnsubduableOrdinaryEnemy = (characterTweak.surrender == nil or characterTweak.surrender == false)
         and UT.unsubduableAggressiveEnemyCopTypes[copType]
 
-    if isKnownUnsubduableOrdinaryEnemy then
+    if isStandardSpecial or isKnownUnsubduableOrdinaryEnemy then
         return true
     end
 
-    return false, "not an unsubduable ordinary enemy type"
+    return false, "not an eligible special or unsubduable type"
 end
 
 function UT:logKillUnsubduableAggressiveEnemyIntent(unit, copType, logicName, intent, detail)

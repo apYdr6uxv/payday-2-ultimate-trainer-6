@@ -1,5 +1,12 @@
 # Change Log
 
+## [6.16.7] - 2026-07-18
+
+### Changed
+
+- **Kill Unsubduable Aggressive Enemies on Sight** now targets verified, already-hostile standard specials, including shields
+  - Boss-specials, Phalanx units, escorts, scripted exclusions, civilians, converted enemies, and surrender-stage units remain protected
+
 ## [6.16.6] - 2026-07-18
 
 ### Fixed
