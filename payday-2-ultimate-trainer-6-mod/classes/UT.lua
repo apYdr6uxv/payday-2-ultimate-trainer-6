@@ -47,6 +47,8 @@ UT.preventAlarmTriggeringEnabled = false
 UT.subdueOnAlertEnabled = false
 UT.subdueOnDetectionEnabled = false
 UT.subdueAggressiveEnemiesOnSightEnabled = false
+UT.killUnsubduableAggressiveEnemiesOnSightEnabled = false
+UT.killUnsubduableAggressiveEnemyIntentLog = {}
 UT.invisiblePlayerEnabled = false
 UT.noClipEnabled = false
 UT.disableAIEnabled = false
@@ -74,6 +76,28 @@ UT.subdueSoundUnavailableLogged = false
 UT.subdueSoundXAudioInitialized = false
 
 UT.addons = {}
+
+-- These ordinary enemy definitions intentionally have no character-tweak
+-- surrender preset. Keeping this part of the predicate positive prevents a
+-- newly added scripted character with no surrender preset from becoming a
+-- kill target until it has been verified safe.
+UT.unsubduableAggressiveEnemyCopTypes = {
+    security_undominatable = true,
+    mute_security_undominatable = true,
+    gangster = true,
+    biker = true,
+    triad = true,
+    mobster = true,
+    bolivian = true,
+    bolivian_indoors = true,
+    bolivian_indoors_mex = true
+}
+
+UT.unsubduableAggressiveEnemyBossCopTypes = {
+    captain = true,
+    phalanx_minion = true,
+    phalanx_vip = true
+}
 
 function UT:init()
     UT:loadSettings()
@@ -1449,6 +1473,17 @@ function UT:hasVerifiedCriminalSight(attention, reaction, minimumReaction)
         and reaction >= minimumReaction
 end
 
+function UT:isEscortUnit(unit)
+    local base = unit and unit:base()
+    if base and base.has_tag and base:has_tag("escort") then
+        return true
+    end
+
+    local copType = base and base._tweak_table
+    local characterTweak = copType and tweak_data.character and tweak_data.character[copType]
+    return characterTweak and characterTweak.is_escort or false
+end
+
 function UT:subdueUnitOnDetection(unit, attention, reaction, minimumReaction, logicName, deferPoliceSurrender)
     if not UT.subdueOnDetectionEnabled or not UT:hasVerifiedCriminalSight(attention, reaction, minimumReaction) then
         return false
@@ -1536,6 +1571,162 @@ function UT:subdueAggressiveEnemyOnSight(unit, attention, reaction, minimumReact
     end
 
     UT:logAggressiveEnemySubdue(unit)
+    return true
+end
+
+function UT:isInPoliceSurrenderSequence(unit)
+    local state = UT:getPoliceSurrenderState(unit)
+    local brain = state.brain
+    local logicData = state.logicData
+    local internalData = logicData and logicData.internal_data
+
+    return brain
+        and ((brain.surrendered and brain:surrendered())
+            or state.logicName == "intimidated"
+            or state.logicDataName == "intimidated"
+            or state.objectiveType == "surrender"
+            or (internalData and (internalData.tied or internalData.is_hostage))
+            or (brain.is_hostage and brain:is_hostage()))
+end
+
+function UT:isEligibleUnsubduableAggressiveEnemy(unit)
+    if not UT.GameUtility:isServer() then
+        return false, "not server"
+    end
+
+    if not UT.GameUtility:isUnitAlive(unit) then
+        return false, "unit not alive"
+    end
+
+    if UT:isInPoliceSurrenderSequence(unit) then
+        return false, "surrender sequence"
+    end
+
+    if unit:in_slot(managers.slot:get_mask("civilians")) then
+        return false, "civilian"
+    end
+
+    local copType = UT:getEnemyCopType(unit)
+    local characterTweak = tweak_data.character and tweak_data.character[copType]
+    local exclusions = UT.hostileEnemyExclusions
+    local levelId = Global.game_settings and Global.game_settings.level_id
+    local hasBossTag = false
+    for _, tag in pairs(characterTweak and characterTweak.tags or {}) do
+        if tag == "boss" or tag == "eventboss" or tag == "phalanx_vip" then
+            hasBossTag = true
+            break
+        end
+    end
+    if not characterTweak then
+        return false, "missing character tweak"
+    end
+
+    if exclusions.level[levelId] then
+        return false, "level exclusion"
+    end
+
+    if exclusions.character[copType] then
+        return false, exclusions.character[copType]
+    end
+
+    if UT.unsubduableAggressiveEnemyBossCopTypes[copType]
+        or hasBossTag
+        or string.find(copType, "boss", 1, true) then
+        return false, "boss exclusion"
+    end
+
+    local brain = unit:brain()
+    local logicData = brain and brain._logic_data
+    if not brain or not logicData or not brain._current_logic or logicData.is_converted then
+        return false, "missing or converted AI"
+    end
+
+    local base = unit:base()
+    if UT:isEscortUnit(unit)
+        or (base and base.has_tag and (base:has_tag("boss") or base:has_tag("escort"))) then
+        return false, "boss or escort"
+    end
+
+    local movement = unit:movement()
+    local isCool = logicData.cool or (movement and movement.cool and movement:cool())
+    if isCool then
+        return false, "cool"
+    end
+
+    if base and base.has_tag and base:has_tag("special") then
+        return false, "special"
+    end
+
+    local isKnownUnsubduableOrdinaryEnemy = (characterTweak.surrender == nil or characterTweak.surrender == false)
+        and UT.unsubduableAggressiveEnemyCopTypes[copType]
+
+    if isKnownUnsubduableOrdinaryEnemy then
+        return true
+    end
+
+    return false, "not an unsubduable ordinary enemy type"
+end
+
+function UT:logKillUnsubduableAggressiveEnemyIntent(unit, copType, logicName, intent, detail)
+    local unitKey = unit and unit:key()
+    if not unitKey then
+        return
+    end
+
+    local logged = UT.killUnsubduableAggressiveEnemyIntentLog[unitKey] or {}
+    local eventKey = intent .. ":" .. tostring(detail or "")
+    if logged[eventKey] then
+        return
+    end
+
+    logged[eventKey] = true
+    UT.killUnsubduableAggressiveEnemyIntentLog[unitKey] = logged
+    UT.Log:info("[kill-unsubduable-aggressive-enemies-on-sight]["
+        .. tostring(copType)
+        .. "][unit=" .. tostring(unitKey)
+        .. "] intent=" .. tostring(intent)
+        .. " logic=" .. tostring(logicName)
+        .. (detail and " detail=" .. tostring(detail) or ""))
+end
+
+function UT:killUnsubduableAggressiveEnemyOnSight(unit, attention, reaction, minimumReaction, logicName)
+    if not UT.killUnsubduableAggressiveEnemiesOnSightEnabled
+        or not UT:hasVerifiedCriminalSight(attention, reaction, minimumReaction) then
+        return false
+    end
+
+    local copType = UT:getEnemyCopType(unit)
+    local eligible, reason = UT:isEligibleUnsubduableAggressiveEnemy(unit)
+    if not eligible then
+        UT:logKillUnsubduableAggressiveEnemyIntent(unit, copType, logicName, "skip", reason)
+        return false
+    end
+
+    local damage = unit:character_damage()
+    if not damage or (damage.dead and damage:dead()) then
+        UT:logKillUnsubduableAggressiveEnemyIntent(unit, copType, logicName, "skip", "missing or dead damage extension")
+        return false
+    end
+
+    UT:logKillUnsubduableAggressiveEnemyIntent(unit, copType, logicName, "kill")
+
+    -- damage_simple is the vanilla, host-authoritative damage path. It
+    -- synchronizes the death, body, and normal pickup drop to peers while a
+    -- nil attacker avoids awarding this automatic fallback as a player kill.
+    local result = damage:damage_simple({
+        variant = "bullet",
+        damage = math.huge,
+        pos = unit:position(),
+        attack_dir = unit:rotation():y()
+    })
+    if not result or result.type ~= "death" then
+        UT:logKillUnsubduableAggressiveEnemyIntent(unit, copType, logicName, "kill-failed", result and result.type or "no result")
+        return false
+    end
+
+    UT.Log:info("[kill-unsubduable-aggressive-enemies-on-sight]["
+        .. tostring(copType)
+        .. "] killed-on-verified-sight")
     return true
 end
 
@@ -1638,6 +1829,11 @@ end
 function UT:setSubdueAggressiveEnemiesOnSight(enabled)
     UT.subdueAggressiveEnemiesOnSightEnabled = enabled and true or false
     UT.Log:info("Subdue Aggressive Enemies on Sight " .. (UT.subdueAggressiveEnemiesOnSightEnabled and "enabled" or "disabled"))
+end
+
+function UT:setKillUnsubduableAggressiveEnemiesOnSight(enabled)
+    UT.killUnsubduableAggressiveEnemiesOnSightEnabled = enabled and true or false
+    UT.Log:info("Kill Unsubduable Aggressive Enemies on Sight " .. (UT.killUnsubduableAggressiveEnemiesOnSightEnabled and "enabled" or "disabled"))
 end
 
 function UT:setNoClip(enabled, speed)

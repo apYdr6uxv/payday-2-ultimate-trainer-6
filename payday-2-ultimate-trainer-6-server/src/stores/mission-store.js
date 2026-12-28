@@ -6,6 +6,7 @@ module.exports = class MissionStore {
         enableSubdueOnAlert: false,
         enableSubdueOnDetection: false,
         enableSubdueAggressiveEnemiesOnSight: false,
+        enableKillUnsubduableAggressiveEnemiesOnSight: false,
         enableNoClip: false,
         enableInvisiblePlayer: false,
         enableDisableAI: false,

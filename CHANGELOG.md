@@ -1,5 +1,14 @@
 # Change Log
 
+## [6.15.7] - 2026-07-18
+
+### Added
+
+- Added the host-only **Kill Unsubduable Aggressive Enemies on Sight** toggle and keybind
+  - Kills only verified, already-hostile ordinary enemy types whose character tweak explicitly lacks a vanilla surrender preset
+  - Uses the synchronized vanilla simple-damage death path, retaining ordinary bodies and drops while not awarding a player kill statistic
+  - Excludes civilians, specials, bosses, escorts, converted enemies, all surrender stages, and non-whitelisted scripted character types
+
 ## [6.15.6] - 2026-07-18
 
 ### Fixed

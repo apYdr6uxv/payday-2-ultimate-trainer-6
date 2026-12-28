@@ -8,6 +8,10 @@ function CopLogicIdle._upd_enemy_detection(data)
     local delay = CopLogicBase._upd_attention_obj_detection(data, nil, nil)
     local new_attention, new_prio_slot, new_reaction = CopLogicIdle._get_priority_attention(data, data.detected_attention_objects)
 
+    if UT:killUnsubduableAggressiveEnemyOnSight(data.unit, new_attention, new_reaction, AIAttentionObject.REACT_SCARED, data.name) then
+        return delay
+    end
+
     if UT:subdueUnitOnDetection(data.unit, new_attention, new_reaction, AIAttentionObject.REACT_SCARED, data.name) then
         return delay
     end

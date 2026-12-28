@@ -122,6 +122,9 @@ export default {
         setSubdueAggressiveEnemiesOnSight() {
             this.callStore.addCall(["UT:setSubdueAggressiveEnemiesOnSight", this.missionStore.enableSubdueAggressiveEnemiesOnSight]);
         },
+        setKillUnsubduableAggressiveEnemiesOnSight() {
+            this.callStore.addCall(["UT:setKillUnsubduableAggressiveEnemiesOnSight", this.missionStore.enableKillUnsubduableAggressiveEnemiesOnSight]);
+        },
         setNoClip() {
             this.callStore.addCall(["UT:setNoClip", this.missionStore.enableNoClip, this.missionStore.noClipSpeed]);
         },
@@ -400,6 +403,13 @@ export default {
                                     <div class="form-check form-switch mt-3">
                                         <input id="enable-subdue-aggressive-enemies-on-sight" v-model="missionStore.enableSubdueAggressiveEnemiesOnSight" class="form-check-input" type="checkbox" :disabled="!mainStore.isServer" @change="setSubdueAggressiveEnemiesOnSight">
                                         <label for="enable-subdue-aggressive-enemies-on-sight" class="form-check-label">{{ $t("main.subdue_aggressive_enemies_on_sight") }}</label>
+                                    </div>
+                                    <div class="form-check form-switch mt-3">
+                                        <input id="enable-kill-unsubduable-aggressive-enemies-on-sight" v-model="missionStore.enableKillUnsubduableAggressiveEnemiesOnSight" class="form-check-input" type="checkbox" :disabled="!mainStore.isServer" @change="setKillUnsubduableAggressiveEnemiesOnSight">
+                                        <label for="enable-kill-unsubduable-aggressive-enemies-on-sight" class="form-check-label">
+                                            {{ $t("main.kill_unsubduable_aggressive_enemies_on_sight") }}
+                                            <BugIcon class="ms-3" />
+                                        </label>
                                     </div>
                                     <div class="form-check form-switch mt-3">
                                         <input id="enable-invisible-player" v-model="missionStore.enableInvisiblePlayer" class="form-check-input" type="checkbox" :disabled="!mainStore.isServer || !mainStore.isPlaying" @change="setInvisiblePlayer">
