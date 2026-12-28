@@ -2,7 +2,7 @@
     "name": "Ultimate Trainer 6",
     "description": "Ultimate Trainer 6",
     "author": "Forked original work by: Pierre Josselin",
-    "version": "6.16.10",
+    "version": "6.16.11",
     "blt_version": 2,
     "hooks": [
         {
@@ -38,8 +38,16 @@
             "script_path": "payday-2-ultimate-trainer-6-mod/hooks/lib/units/enemies/cop/actions/lower_body/copactionwalk.lua"
         },
         {
+            "hook_id": "lib/units/enemies/cop/actions/full_body/copactionact",
+            "script_path": "payday-2-ultimate-trainer-6-mod/hooks/lib/units/enemies/cop/actions/full_body/copactionact.lua"
+        },
+        {
             "hook_id": "lib/units/enemies/cop/copbrain",
             "script_path": "payday-2-ultimate-trainer-6-mod/hooks/lib/units/enemies/cop/copbrain.lua"
+        },
+        {
+            "hook_id": "lib/units/enemies/cop/copmovement",
+            "script_path": "payday-2-ultimate-trainer-6-mod/hooks/lib/units/enemies/cop/copmovement.lua"
         },
         {
             "hook_id": "lib/units/enemies/cop/logics/coplogicidle",

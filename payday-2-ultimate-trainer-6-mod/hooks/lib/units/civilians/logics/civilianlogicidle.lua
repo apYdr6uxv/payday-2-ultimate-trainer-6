@@ -5,7 +5,17 @@ function CivilianLogicIdle._upd_detection(data)
 
     data.t = TimerManager:game():time()
     local my_data = data.internal_data
+    -- A subdue can move this civilian into surrender logic while an Idle
+    -- detection task is still queued.  That new logic has no detection data;
+    -- let the stale task end rather than feeding it to CopLogicBase.
+    if data.name ~= "idle" or not my_data or not my_data.detection then
+        return
+    end
+
     local delay = CopLogicBase._upd_attention_obj_detection(data, nil, nil)
+    if my_data ~= data.internal_data or data.name ~= "idle" then
+        return
+    end
 
     local new_attention, new_reaction = CivilianLogicIdle._get_priority_attention(data, data.detected_attention_objects)
 

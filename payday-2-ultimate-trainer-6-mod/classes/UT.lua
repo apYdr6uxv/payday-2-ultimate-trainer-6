@@ -36,6 +36,7 @@ UT.hostileEnemyExclusions = {
         hector_boss_no_armor = "scripted boss",
         drug_lord_boss = "scripted boss",
         drug_lord_boss_stealth = "scripted boss",
+        old_hoxton_mission = "scripted rescue NPC"
     },
     level = {
         -- example_level = "scripted combat sequence; verify before enabling"
@@ -72,6 +73,11 @@ UT.interactions = {}
 UT.vehicles = {}
 UT.pendingDetectionSurrenders = {}
 UT.pendingPoliceSurrenderCompletions = {}
+UT.loggedPoliceSurrenderCompletionStages = {}
+UT.loggedPoliceSurrenderCompletionSkips = {}
+UT.loggedPoliceSurrenderBreakHolds = {}
+UT.loggedCivilianSubdueStageZero = {}
+UT.loggedCivilianAlarmActions = {}
 UT.cameraDetectionIntervals = {}
 UT.wasInHeist = false
 UT.subdueSoundBuffer = nil
@@ -151,6 +157,10 @@ end
 function UT:update()
     local gameContext = UT:getGameContext()
     if not UT.gameContext or not UT.Utility:tableCompare(gameContext, UT.gameContext) then
+        local previousLevelId = UT.gameContext and UT.gameContext.levelId
+        if gameContext.isInHeist and gameContext.levelId and gameContext.levelId ~= previousLevelId then
+            UT.Log:info("[game-context] level-loaded: " .. tostring(gameContext.levelId))
+        end
         UT.gameContext = gameContext
         UT:sendGameContext()
     end
@@ -218,6 +228,11 @@ end
 function UT:clearPendingSubdueCallbacks()
     UT.pendingDetectionSurrenders = {}
     UT.pendingPoliceSurrenderCompletions = {}
+    UT.loggedPoliceSurrenderCompletionStages = {}
+    UT.loggedPoliceSurrenderCompletionSkips = {}
+    UT.loggedPoliceSurrenderBreakHolds = {}
+    UT.loggedCivilianSubdueStageZero = {}
+    UT.loggedCivilianAlarmActions = {}
 end
 
 function UT:loadUltimateTrainerMenuButton()
@@ -1077,9 +1092,13 @@ function UT:tieAllCivilians()
 end
 
 function UT:tieCivilian(unit)
-    local brain = unit:brain()
+    if not UT.GameUtility:isUnitAlive(unit) then
+        return false
+    end
 
-    if brain:is_tied() then
+    local brain = unit:brain()
+    local playerUnit = UT.GameUtility:getPlayerUnit()
+    if not brain or not playerUnit or brain:is_tied() then
         return false
     end
 
@@ -1089,12 +1108,118 @@ function UT:tieCivilian(unit)
         body_part = 1,
         type = "act"
     })
-    brain._current_logic.on_intimidated(brain._logic_data, UT.maxInteger, UT.GameUtility:getPlayerUnit(), true)
-    brain:on_tied(UT.GameUtility:getPlayerUnit())
+    brain._current_logic.on_intimidated(brain._logic_data, UT.maxInteger, playerUnit, true)
+    brain:on_tied(playerUnit)
 
     local tied = brain:is_tied()
     if tied then
         UT:playSubdueSound()
+    end
+
+    return tied
+end
+
+function UT:formatCivilianSubdueUnitIdentity(unit)
+    local base = UT.GameUtility:isUnitAlive(unit) and unit:base() or nil
+    return "[" .. tostring(base and base._tweak_table or "unknown")
+        .. "][unit=" .. tostring(unit:key()) .. "]"
+end
+
+-- Scripted levels can make a civilian use a button/phone action directly,
+-- without going through normal alert, detection, or suspicion AI.  Keep this
+-- audit narrow so those paths can be identified from an ordinary run log.
+function UT:logCivilianAlarmAction(unit, actionData)
+    if not UT.GameUtility:isServer()
+        or not UT.GameUtility:isUnitAlive(unit)
+        or not (UT.subdueOnAlertEnabled or UT.subdueOnDetectionEnabled or UT.subdueOnSuspicionEnabled)
+        or not unit:in_slot(managers.slot:get_mask("civilians")) then
+        return
+    end
+
+    local variant = actionData and actionData.variant
+    local variantName = string.lower(tostring(variant or ""))
+    local isAlarmLike = string.find(variantName, "button", 1, true)
+        or string.find(variantName, "alarm", 1, true)
+        or string.find(variantName, "call", 1, true)
+        or string.find(variantName, "lever", 1, true)
+    if not isAlarmLike then
+        return
+    end
+
+    local unitKey = unit:key()
+    local logKey = tostring(unitKey) .. ":" .. variantName
+    if UT.loggedCivilianAlarmActions[logKey] then
+        return
+    end
+
+    UT.loggedCivilianAlarmActions[logKey] = true
+    UT.Log:info("[civilian-alarm-audit]" .. UT:formatCivilianSubdueUnitIdentity(unit)
+        .. " action=" .. tostring(variant))
+end
+
+-- BPH civilians can be assigned this mission-scripted wall-alarm action
+-- directly.  It does not emit a normal alert/suspicion event until after the
+-- alarm has already been pressed, so stop it at the action-request boundary.
+function UT:subdueScriptedAlarmCivilian(unit, actionData)
+    if not UT.subdueOnAlertEnabled
+        or not UT.GameUtility:isServer()
+        or not UT.GameUtility:isUnitAlive(unit)
+        or not unit:in_slot(managers.slot:get_mask("civilians"))
+        or tostring(actionData and actionData.variant) ~= "cmf_so_press_alarm_wall" then
+        return false
+    end
+
+    local brain = unit:brain()
+    if brain and brain:is_tied() then
+        return true
+    end
+
+    return UT:tieCivilianForSubdueFeature(unit, "subdue-on-scripted-alarm", "action=cmf_so_press_alarm_wall")
+end
+
+function UT:getCivilianTieSkipReason(unit)
+    if not UT.GameUtility:isUnitAlive(unit) then
+        return "unit is not alive"
+    end
+
+    local brain = unit:brain()
+    if not brain then
+        return "no brain"
+    end
+
+    if brain:is_tied() then
+        return "already tied"
+    end
+
+    if not UT.GameUtility:getPlayerUnit() then
+        return "no player unit"
+    end
+
+    return "tie was not applied"
+end
+
+-- Civilians tie immediately rather than progressing through the police
+-- hands-up/hands-back completion callbacks.  Record their equivalent entry
+-- point so a missed civilian is visible in the normal log as well.
+function UT:tieCivilianForSubdueFeature(unit, feature, context)
+    local stageKey = tostring(feature) .. ":" .. tostring(unit:key())
+    local logState = UT.loggedCivilianSubdueStageZero[stageKey] or {}
+    UT.loggedCivilianSubdueStageZero[stageKey] = logState
+
+    if not logState.attemptLogged then
+        logState.attemptLogged = true
+        UT.Log:info("[" .. tostring(feature) .. "]" .. UT:formatCivilianSubdueUnitIdentity(unit)
+            .. " attempting-stage-zero" .. (context and " (" .. tostring(context) .. ")" or ""))
+    end
+
+    local tied = UT:tieCivilian(unit)
+    if tied and not logState.tiedLogged then
+        logState.tiedLogged = true
+        UT.Log:info("[" .. tostring(feature) .. "]" .. UT:formatCivilianSubdueUnitIdentity(unit) .. " tied")
+    elseif not tied and not logState.skipLogged then
+        logState.skipLogged = true
+        UT.Log:info("[" .. tostring(feature) .. "]" .. UT:formatCivilianSubdueUnitIdentity(unit)
+            .. " skipped-" .. UT:getCivilianTieSkipReason(unit))
     end
 
     return tied
@@ -1215,6 +1340,99 @@ function UT:formatPoliceSurrenderUnitIdentity(unit)
         .. "][unit=" .. tostring(unit:key()) .. "]"
 end
 
+function UT:logPoliceSurrenderSkip(feature, unit, reason, state)
+    UT.Log:info(feature .. " skipped " .. UT:formatPoliceSurrenderUnitIdentity(unit)
+        .. " (" .. tostring(reason)
+        .. "; " .. UT:formatPoliceSurrenderState(state or UT:getPoliceSurrenderState(unit))
+        .. ")")
+end
+
+function UT:logPoliceSurrenderCompletionTransition(unit, stage)
+    local unitKey = unit:key()
+    if stage == "stage-zero-queued" and UT.loggedPoliceSurrenderCompletionStages[unitKey] then
+        return
+    end
+
+    if stage == "stage-zero-queued" then
+        UT.loggedPoliceSurrenderCompletionStages[unitKey] = true
+    end
+
+    UT.Log:info("[police-surrender-completion]" .. UT:formatPoliceSurrenderUnitIdentity(unit)
+        .. " advancing-" .. tostring(stage))
+end
+
+function UT:logPoliceSurrenderCompletionSkip(unit, reason)
+    local unitKey = unit:key()
+    if UT.loggedPoliceSurrenderCompletionSkips[unitKey] then
+        return
+    end
+
+    UT.loggedPoliceSurrenderCompletionSkips[unitKey] = true
+    UT.Log:info("[police-surrender-completion]" .. UT:formatPoliceSurrenderUnitIdentity(unit)
+        .. " skipped-" .. tostring(reason))
+end
+
+-- A few scripted mission actors use the ordinary intimidated logic but do not
+-- have the interaction data required by its final tie step.  Keep their
+-- failure contained to this completion queue and leave a concise diagnostic.
+function UT:logPoliceSurrenderCompletionFailure(unit, stage, state, errorMessage)
+    local logicData = state and state.logicData
+    local levelId = Global.game_settings and Global.game_settings.level_id
+    UT.Log:info("[police-surrender-completion]" .. UT:formatPoliceSurrenderUnitIdentity(unit)
+        .. " completion-failed"
+        .. " stage=" .. tostring(stage)
+        .. " level=" .. tostring(levelId)
+        .. " converted=" .. tostring(logicData and logicData.is_converted)
+        .. " error=" .. tostring(errorMessage)
+        .. " (" .. UT:formatPoliceSurrenderState(state or UT:getPoliceSurrenderState(unit)) .. ")")
+end
+
+-- PAYDAY's normal intimidated logic releases a cop as soon as it cannot see
+-- an actively intimidating criminal.  A trainer-forced tie has its own short
+-- completion sequence, so hold only that break check until the sequence ends.
+function UT:holdPendingPoliceSurrender(unit)
+    if not UT:isPoliceSurrenderCompletionPending(unit) then
+        return false
+    end
+
+    local unitKey = unit:key()
+    if not UT.loggedPoliceSurrenderBreakHolds[unitKey] then
+        UT.loggedPoliceSurrenderBreakHolds[unitKey] = true
+        UT.Log:info("[police-surrender-completion]" .. UT:formatPoliceSurrenderUnitIdentity(unit)
+            .. " holding-surrender-break")
+    end
+
+    return true
+end
+
+function UT:isSafePoliceSurrenderTarget(unit, state)
+    local copType = UT:getEnemyCopType(unit)
+    local exclusions = UT.hostileEnemyExclusions
+    local levelId = Global.game_settings and Global.game_settings.level_id
+    if exclusions.level[levelId] or exclusions.character[copType] then
+        return false, "documented exclusion"
+    end
+
+    local characterTweak = tweak_data.character and tweak_data.character[copType]
+    if not characterTweak then
+        return false, "missing character tweak"
+    end
+
+    local base = unit:base()
+    if characterTweak.is_escort
+        or (base and base.has_tag and (base:has_tag("special") or base:has_tag("boss") or base:has_tag("escort"))) then
+        return false, "special, boss, or escort"
+    end
+
+    for _, tag in pairs(characterTweak.tags or {}) do
+        if tag == "special" or tag == "boss" or tag == "eventboss" or tag == "phalanx_vip" or tag == "escort" then
+            return false, "special, boss, or escort character tag"
+        end
+    end
+
+    return true
+end
+
 -- CopBrain:set_objective immediately dispatches to the current logic. The
 -- deferred Travel callback must additionally prove that no logic handoff is
 -- in progress; immediate Idle/Attack calls already run on the active logic's
@@ -1229,8 +1447,21 @@ function UT:getPoliceSurrenderReadiness(unit, requireStableLogic)
         return false, "missing brain", true, state
     end
 
+    local isSafeTarget, safetyReason = UT:isSafePoliceSurrenderTarget(unit, state)
+    if not isSafeTarget then
+        return false, safetyReason, false, state
+    end
+
     if brain.is_active and not brain:is_active() then
         return false, "inactive brain", false, state
+    end
+
+    if UT:isPoliceAlreadySubduedState(state) then
+        return false, "already surrendered", false, state
+    end
+
+    if logicData and logicData.is_converted then
+        return false, "converted", false, state
     end
 
     if not logicData or not currentLogic then
@@ -1256,6 +1487,10 @@ function UT:getPoliceSurrenderReadiness(unit, requireStableLogic)
 end
 
 function UT:forcePoliceSurrender(unit, requireStableLogic)
+    if UT:isPoliceSurrenderCompletionPending(unit) then
+        return true, "completion pending", UT:getPoliceSurrenderState(unit)
+    end
+
     local ready, reason, _, state = UT:getPoliceSurrenderReadiness(unit, requireStableLogic)
     local brain = state.brain
     local playerUnit = UT.GameUtility:getPlayerUnit()
@@ -1280,10 +1515,16 @@ function UT:forcePoliceSurrender(unit, requireStableLogic)
     return surrendered, surrendered and nil or "surrender objective was not accepted", UT:getPoliceSurrenderState(unit)
 end
 
--- Advance the vanilla loud surrender sequence (hands up, hands back, tied)
--- for a police unit the trainer forced into surrender.
+-- Complete the normal police surrender sequence only for ordinary, validated
+-- enemies. Scripted/special units must never be driven through the internal
+-- intimidation stages because they may not have a valid hostage interaction.
 function UT:queuePoliceSurrenderCompletion(unit)
     if not UT.GameUtility:isServer() or not UT.GameUtility:isUnitAlive(unit) then
+        return false
+    end
+
+    local isSafeTarget = UT:isSafePoliceSurrenderTarget(unit)
+    if not isSafeTarget then
         return false
     end
 
@@ -1298,9 +1539,13 @@ function UT:queuePoliceSurrenderCompletion(unit)
         return true
     end
 
-    local completion = { attempts = 0 }
+    local completion = {
+        attempts = 0,
+        stage = "waiting-for-hands-up"
+    }
     local callbackId = "UTCompletePoliceSurrender" .. tostring(unitKey)
     UT.pendingPoliceSurrenderCompletions[unitKey] = completion
+    UT:logPoliceSurrenderCompletionTransition(unit, "stage-zero-queued")
 
     local function clearCompletion()
         if UT.pendingPoliceSurrenderCompletions[unitKey] == completion then
@@ -1319,11 +1564,32 @@ function UT:queuePoliceSurrenderCompletion(unit)
                 return
             end
 
+            local safeTarget, safetyReason = UT:isSafePoliceSurrenderTarget(unit)
             local brain = unit:brain()
             local logicData = brain and brain._logic_data
             local currentLogic = brain and brain._current_logic
             local playerUnit = UT.GameUtility:getPlayerUnit()
-            if not brain or not brain:surrendered() or not logicData or logicData.name ~= "intimidated" or not currentLogic or not currentLogic.on_intimidated or not playerUnit then
+            local skipReason = nil
+            if not safeTarget then
+                skipReason = safetyReason or "unsafe target"
+            elseif not brain then
+                skipReason = "missing brain"
+            elseif not brain:surrendered() then
+                skipReason = "no longer surrendered"
+            elseif not logicData then
+                skipReason = "missing logic data"
+            elseif logicData.name ~= "intimidated" then
+                skipReason = "unexpected logic " .. tostring(logicData.name)
+            elseif not currentLogic or not currentLogic.on_intimidated then
+                skipReason = "missing intimidation logic"
+            elseif logicData.is_converted then
+                skipReason = "converted"
+            elseif not playerUnit or not UT.GameUtility:isUnitAlive(playerUnit) then
+                skipReason = "missing player"
+            end
+
+            if skipReason then
+                UT:logPoliceSurrenderCompletionSkip(unit, skipReason)
                 clearCompletion()
                 return
             end
@@ -1331,6 +1597,17 @@ function UT:queuePoliceSurrenderCompletion(unit)
             if logicData.internal_data and logicData.internal_data.tied then
                 clearCompletion()
                 return
+            end
+
+            local function advanceSurrender(stage)
+                local succeeded, errorMessage = pcall(currentLogic.on_intimidated, logicData, UT.maxInteger, playerUnit)
+                if succeeded then
+                    return true
+                end
+
+                UT:logPoliceSurrenderCompletionFailure(unit, stage, UT:getPoliceSurrenderState(unit), errorMessage)
+                clearCompletion()
+                return false
             end
 
             completion.attempts = completion.attempts + 1
@@ -1341,8 +1618,28 @@ function UT:queuePoliceSurrenderCompletion(unit)
             end
 
             local animData = unit:anim_data() or {}
-            if not animData.hands_tied then
-                currentLogic.on_intimidated(logicData, UT.maxInteger, playerUnit)
+            if animData.hands_tied then
+                completion.stage = "waiting-for-tied-state"
+            elseif animData.hands_back then
+                UT:logPoliceSurrenderCompletionTransition(unit, "hands-back-to-tied")
+                if not advanceSurrender("hands-back-to-tied") then
+                    return
+                end
+                completion.stage = "waiting-for-tied-state"
+            elseif animData.hands_up then
+                if completion.stage ~= "waiting-for-hands-back" then
+                    UT:logPoliceSurrenderCompletionTransition(unit, "hands-up-to-hands-back")
+                    if not advanceSurrender("hands-up-to-hands-back") then
+                        return
+                    end
+                    completion.stage = "waiting-for-hands-back"
+                end
+            elseif completion.stage == "waiting-for-hands-up" then
+                UT:logPoliceSurrenderCompletionTransition(unit, "request-hands-up")
+                if not advanceSurrender("request-hands-up") then
+                    return
+                end
+                completion.stage = "waiting-for-hands-up-after-request"
             end
 
             scheduleNextAttempt()
@@ -1477,18 +1774,18 @@ function UT:subdueUnitOnAlert(unit, alertType, feature)
     end
 
     if unit:in_slot(managers.slot:get_mask("civilians")) then
-        return UT:tieCivilian(unit)
+        return UT:tieCivilianForSubdueFeature(unit, feature or "subdue-on-alert", "alert=" .. tostring(alertType or "direct alert"))
     end
 
     if UT:isPoliceAlreadySubdued(unit) then
-        return true
+        return true, "already surrendered", UT:getPoliceSurrenderState(unit)
     end
 
-    local subdued = UT:forcePoliceSurrender(unit)
-    if subdued then
+    local subdued, reason, state = UT:forcePoliceSurrender(unit)
+    if subdued and reason ~= "completion pending" then
         UT.Log:info("Subdue on Alert subdued police unit " .. tostring(unit:key()) .. " from " .. tostring(alertType or "direct alert"))
     end
-    return subdued
+    return subdued, reason, state
 end
 
 function UT:subdueSuspicionObserver(unit, status)
@@ -1511,14 +1808,18 @@ function UT:subdueSuspicionObserver(unit, status)
         return false
     end
 
-    local subdued
+    local subdued, reason
     if isCivilian then
-        subdued = UT:tieCivilian(unit)
+        subdued = UT:tieCivilianForSubdueFeature(unit, "subdue-on-suspicion", "status=" .. tostring(status))
+    elseif UT:isPoliceSurrenderCompletionPending(unit) or UT:isPoliceAlreadySubdued(unit) then
+        -- The original suspicion callback would otherwise resume the caller
+        -- while its trainer-managed surrender is still completing.
+        return true
     else
-        subdued = UT:forcePoliceSurrender(unit)
+        subdued, reason = UT:forcePoliceSurrender(unit)
     end
 
-    if subdued and not isCivilian then
+    if subdued and not isCivilian and reason ~= "completion pending" then
         local base = unit:base()
         local observerType = base and base._tweak_table or "unknown"
         UT.Log:info("[subdue-on-suspicion][" .. tostring(observerType) .. "] subdued (" .. tostring(status) .. ")")
@@ -1552,6 +1853,10 @@ function UT:subdueUnitOnDetection(unit, attention, reaction, minimumReaction, lo
         return false
     end
 
+    if UT:isPoliceSurrenderCompletionPending(unit) then
+        return true
+    end
+
     if UT:isPoliceAlreadySubdued(unit) then
         return true
     end
@@ -1564,9 +1869,15 @@ function UT:subdueUnitOnDetection(unit, attention, reaction, minimumReaction, lo
         return UT:queueDetectionPoliceSurrender(unit, reaction, logicName)
     end
 
-    local subdued = UT:subdueUnitOnAlert(unit, "verified detection=" .. tostring(logicName) .. " (reaction " .. tostring(reaction) .. ")", "subdue-on-detection")
+    local civilian = unit:in_slot(managers.slot:get_mask("civilians"))
+    local detectionContext = "verified detection=" .. tostring(logicName) .. " (reaction " .. tostring(reaction) .. ")"
+    local subdued, reason, state = UT:subdueUnitOnAlert(unit, detectionContext, "subdue-on-detection")
     if subdued then
-        UT.Log:info("Subdue on Detection subdued unit " .. tostring(unit:key()) .. " from " .. tostring(logicName) .. " after verified criminal detection (reaction " .. tostring(reaction) .. ")")
+        if not civilian and reason ~= "completion pending" then
+            UT.Log:info("Subdue on Detection subdued unit " .. tostring(unit:key()) .. " from " .. tostring(logicName) .. " after verified criminal detection (reaction " .. tostring(reaction) .. ")")
+        end
+    else
+        UT:logPoliceSurrenderSkip("Subdue on Detection direct " .. tostring(logicName), unit, reason or "unit was not subdued", state)
     end
 
     return subdued
@@ -1624,20 +1935,28 @@ function UT:subdueAggressiveEnemyOnSight(unit, attention, reaction, minimumReact
         return true
     end
 
+    if UT:isPoliceSurrenderCompletionPending(unit) then
+        return true
+    end
+
     if not UT:isEligibleAggressiveEnemy(unit) then
         return false
     end
 
     if deferPoliceSurrender then
-        return UT:queueAggressiveEnemySurrender(unit)
+        local queued = UT:queueAggressiveEnemySurrender(unit)
+        return queued
     end
 
-    local subdued = UT:forcePoliceSurrender(unit)
+    local subdued, reason, state = UT:forcePoliceSurrender(unit)
     if not subdued then
+        UT:logPoliceSurrenderSkip("Subdue Aggressive Enemies on Sight direct", unit, reason or "unit was not subdued", state)
         return false
     end
 
-    UT:logAggressiveEnemySubdue(unit)
+    if reason ~= "completion pending" then
+        UT:logAggressiveEnemySubdue(unit)
+    end
     return true
 end
 

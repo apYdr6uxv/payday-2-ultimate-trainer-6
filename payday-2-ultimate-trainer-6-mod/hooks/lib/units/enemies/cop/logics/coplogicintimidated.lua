@@ -1,5 +1,13 @@
 UT.Utility:cloneClass(CopLogicIntimidated)
 
+function CopLogicIntimidated._update_enemy_detection(data, my_data)
+    if UT:holdPendingPoliceSurrender(data.unit) then
+        return
+    end
+
+    return CopLogicIntimidated.orig._update_enemy_detection(data, my_data)
+end
+
 function CopLogicIntimidated._unregister_rescue_SO(data, my_data)
     local rescuer = my_data and my_data.rescuer
     if rescuer then

@@ -21,7 +21,21 @@ function CopLogicSniper._upd_enemy_detection(data)
     local new_attention, new_prio_slot, new_reaction = CopLogicIdle._get_priority_attention(data, data.detected_attention_objects, CopLogicSniper._chk_reaction_to_attention_object)
     local old_att_obj = data.attention_obj
 
+    -- Snipers use their own detection logic rather than Idle, Travel, or
+    -- Attack. Apply the same selected verified-sight checks before this logic
+    -- can commit attention or begin aiming/shooting.
+    if UT:subdueUnitOnDetection(data.unit, new_attention, new_reaction, AIAttentionObject.REACT_SCARED, data.name) then
+        UT.Log:info("[coplogic-sniper][" .. tostring(UT:getEnemyCopType(data.unit)) .. "][unit=" .. tostring(data.unit:key()) .. "] decision=subdue-on-detection")
+        return
+    end
+
+    if UT:subdueAggressiveEnemyOnSight(data.unit, new_attention, new_reaction, AIAttentionObject.REACT_SCARED) then
+        UT.Log:info("[coplogic-sniper][" .. tostring(UT:getEnemyCopType(data.unit)) .. "][unit=" .. tostring(data.unit:key()) .. "] decision=subdue-aggressive-on-sight")
+        return
+    end
+
     if UT:killUnsubduableAggressiveEnemyOnSight(data.unit, new_attention, new_reaction, AIAttentionObject.REACT_SCARED, data.name) then
+        UT.Log:info("[coplogic-sniper][" .. tostring(UT:getEnemyCopType(data.unit)) .. "][unit=" .. tostring(data.unit:key()) .. "] decision=kill-unsubduable")
         return
     end
 

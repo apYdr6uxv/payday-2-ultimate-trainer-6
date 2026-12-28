@@ -1,5 +1,25 @@
 # Change Log
 
+## [6.16.11] - 2026-12-28
+
+### Changed
+
+- Continued hardening automatic police-surrender completion while preserving its hands-up, hands-back, and tied-hostage progression
+  - Prevents repeat surrender objectives for NPCs already in an intimidated/hostage state
+  - Excludes special, boss, escort, scripted, converted, and documented unsafe targets from the forced-surrender path
+  - Adds targeted completion diagnostics pending final in-game validation
+- Contained mission-actor failures during the final forced-tie step
+  - A failed internal intimidation advance now logs the unit identity and live state, then stops only that unit's completion queue instead of crashing the heist
+- Excluded Locke from *Beneath the Mountain* (`old_hoxton_mission`) from automatic subdue and kill-on-sight handling
+- Added stage-zero and result diagnostics for automatic civilian ties, including the reason when a tie cannot be applied
+- Prevented forced police ties from being cancelled and restarted when the target is outside a player's view
+- Added focused civilian alarm-action diagnostics for scripted button, lever, and call actions that bypass normal AI alert paths
+- Subdue on Alert now interrupts BPH's scripted `cmf_so_press_alarm_wall` civilian action before the wall alarm can be pressed
+- Fixed a stale civilian idle-detection task that could crash after automatic subdue switched the civilian into surrender logic
+- Extended direct-sight subdue coverage to `CopLogicSniper`
+  - Ordinary enemies using sniper logic can now be subdued by the detection and aggressive-sight toggles
+  - Actual sniper specials remain available to the separate kill-unsubduable fallback
+
 ## [6.16.10] - 2026-07-18
 
 ### Added
