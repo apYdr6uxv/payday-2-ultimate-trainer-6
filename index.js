@@ -1,4 +1,5 @@
 const childProcess = require("child_process")
+const crypto = require("crypto");
 const fs = require("fs/promises");
 const os = require("os");
 const path = require("path");
@@ -10,6 +11,7 @@ const exec = util.promisify(childProcess.exec);
 const bundledRuntimePath = path.join(__dirname, ".node-runtime", "current");
 const bundledNodePath = path.join(bundledRuntimePath, "node.exe");
 const bundledNpmPath = path.join(bundledRuntimePath, "npm.cmd");
+const host = "127.0.0.1";
 
 
 async function getNodeCommand() {
@@ -44,9 +46,20 @@ async function getEnv() {
 
     return data
         .split(/\r?\n/)
-        .filter(element => element)
-        .map(element => element.split("="))
-        .reduce((acc, [key, value]) => ({ ...acc, [key]: value }), {});
+        .map(element => element.trim())
+        .filter(element => element && !element.startsWith("#"))
+        .reduce((acc, element) => {
+            const separatorIndex = element.indexOf("=");
+
+            if (separatorIndex === -1) {
+                return acc;
+            }
+
+            const key = element.slice(0, separatorIndex).trim();
+            const value = element.slice(separatorIndex + 1).trim();
+
+            return key ? { ...acc, [key]: value } : acc;
+        }, {});
 }
 
 async function install() {
@@ -118,8 +131,15 @@ async function run() {
     const execOptions = nodePathPrefix
         ? { env: { ...process.env, PATH: `${nodePathPrefix};${process.env.PATH}` } }
         : undefined;
+    const webSocketAuthToken = crypto.randomBytes(32).toString("hex");
+    const applicationUrl = `http://${host}:${env.APP_PORT}/#token=${webSocketAuthToken}`;
+    const serverEnv = {
+        ...(execOptions ? execOptions.env : process.env),
+        WEB_SOCKET_AUTH_TOKEN: webSocketAuthToken,
+        APP_ORIGIN: `http://${host}:${env.APP_PORT}`
+    };
 
-    exec(["cd", `"${path.join(__dirname, "payday-2-ultimate-trainer-6-server")}"`, "&&", npmCommand, "run", "start"].join(" "), execOptions);
+    exec(["cd", `"${path.join(__dirname, "payday-2-ultimate-trainer-6-server")}"`, "&&", npmCommand, "run", "start"].join(" "), { env: serverEnv });
 
     exec([nodeCommand, `"${path.join(__dirname, "node_modules", "http-server", "bin", "http-server")}"`, "--port", env.APP_PORT, "--proxy", `"http://127.0.0.1:${env.APP_PORT}?"`, `"${path.join(__dirname, "payday-2-ultimate-trainer-6-app", "dist")}"`].join(" "), execOptions);
 
@@ -132,7 +152,7 @@ async function run() {
     networkInterfaces.sort((a, b) => a.internal < b.internal ? 1 : -1);
 
     for (const networkInterface of networkInterfaces) {
-        console.log(`http://${networkInterface.address}:${env.APP_PORT} (from ${networkInterface.internal ? "this computer" : "local network"})`);
+        console.log(`http://${networkInterface.address}:${env.APP_PORT}/#token=${webSocketAuthToken} (from ${networkInterface.internal ? "this computer" : "local network"})`);
     }
 
     console.log("\nClose this window before restarting the game.");
@@ -163,6 +183,7 @@ async function test() {
     process.stdout.write(" OK\n");
 
     const env = await getEnv();
+    const testWebSocketAuthToken = crypto.randomBytes(32).toString("hex");
 
     const tests = [
         {
@@ -171,7 +192,14 @@ async function test() {
         },
         {
             message: "Testing server...",
-            command: ["cd", `"${path.join(__dirname, "payday-2-ultimate-trainer-6-server")}"`, "&&", npmCommand, "run", "start"].join(" ")
+            command: ["cd", `"${path.join(__dirname, "payday-2-ultimate-trainer-6-server")}"`, "&&", npmCommand, "run", "start"].join(" "),
+            execOptions: {
+                env: {
+                    ...(execOptions ? execOptions.env : process.env),
+                    WEB_SOCKET_AUTH_TOKEN: testWebSocketAuthToken,
+                    APP_ORIGIN: `http://${host}:${env.APP_PORT}`
+                }
+            }
         }
     ];
 
@@ -179,7 +207,7 @@ async function test() {
         process.stdout.write(test.message);
 
         const result = {};
-        childProcess.exec(test.command, execOptions, function (error, stdout, stderr) {
+        childProcess.exec(test.command, test.execOptions, function (error, stdout, stderr) {
             result.error = error;
             result.stdout = stdout;
             result.stderr = stderr;

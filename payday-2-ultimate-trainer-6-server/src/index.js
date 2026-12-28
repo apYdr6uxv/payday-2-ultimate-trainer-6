@@ -16,6 +16,10 @@ dotenv.config({
     path: path.join(path.dirname(path.dirname(__dirname)), ".env")
 });
 
+if (!process.env.WEB_SOCKET_AUTH_TOKEN || !process.env.APP_ORIGIN) {
+    throw new Error("WEB_SOCKET_AUTH_TOKEN and APP_ORIGIN are required. Start the trainer through the root launcher.");
+}
+
 const callManager = new CallManager();
 
 const addonsStore = new AddonsStore(path.join(path.dirname(path.dirname(__dirname)), "addons.json"));
@@ -27,7 +31,13 @@ const spawnStore = new SpawnStore();
 const managers = { callManager }
 const stores = { addonsStore, mainStore, missionStore, settingsStore, spawnStore };;
 
-const webSocketServer = new WebSocketServer(process.env.WEB_SOCKET_SERVER_PORT, managers, stores);
+const webSocketServer = new WebSocketServer(
+    process.env.WEB_SOCKET_SERVER_PORT,
+    process.env.WEB_SOCKET_AUTH_TOKEN,
+    process.env.APP_ORIGIN,
+    managers,
+    stores
+);
 const httpServer = new HttpServer(process.env.HTTP_SERVER_PORT, webSocketServer, managers, stores);
 
 settingsStore.loadSettings();

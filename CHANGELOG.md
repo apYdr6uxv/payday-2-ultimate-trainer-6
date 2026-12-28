@@ -1,5 +1,12 @@
 # Change Log
 
+## [6.5.0] - 2026-07-13
+
+### Security
+
+- Hardened the localhost WebSocket interface with a random per-launch token, strict application-origin validation, a 64 KiB payload limit, message-schema checks, and safe malformed-input handling
+- Added WebSocket security regression tests
+
 ## [6.4.2] - 2026-07-13
 
 ### Fixed

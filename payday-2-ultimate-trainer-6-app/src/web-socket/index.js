@@ -9,7 +9,20 @@ import { useMissionStore } from "@/stores/mission";
 import { useSpawnStore } from "@/stores/spawn";
 
 let ws = null;
+let authToken = null;
 const connected = ref(false);
+
+export function captureAuthToken() {
+    const fragment = new URLSearchParams(window.location.hash.slice(1));
+    const token = fragment.get("token");
+
+    if (token && /^[a-f0-9]{64}$/i.test(token)) {
+        authToken = token;
+        window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}`);
+    }
+
+    return Boolean(authToken);
+}
 
 export function getWebSocket() {
     return ws;
@@ -24,8 +37,15 @@ export function createWebSocket(options) {
     const missionStore = useMissionStore();
     const spawnStore = useSpawnStore();
 
+    if (!captureAuthToken()) {
+        if (options.connectionErrorCallback) {
+            options.connectionErrorCallback();
+        }
+        return;
+    }
+
     const url = `ws://${options.host}:${options.port}`;
-    ws = new WebSocket(url);
+    ws = new WebSocket(url, [`ut-auth.${authToken}`]);
 
     ws.addEventListener("open", () => {
         connected.value = true;
@@ -55,7 +75,15 @@ export function createWebSocket(options) {
     });
 
     ws.addEventListener("message", (messageEvent) => {
-        const { type, data } = JSON.parse(messageEvent.data);
+        let message;
+        try {
+            message = JSON.parse(messageEvent.data);
+        } catch (error) {
+            ws.close(1007, "Malformed server message");
+            return;
+        }
+
+        const { type, data } = message;
 
         switch (type) {
             case "store": {
@@ -93,7 +121,9 @@ export function createWebSocket(options) {
 }
 
 export function closeWebSocket() {
-    ws.close();
+    if (ws) {
+        ws.close();
+    }
 }
 
 export function webSocketConnected() {

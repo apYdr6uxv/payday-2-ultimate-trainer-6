@@ -109,6 +109,7 @@ module.exports = class HttpServer {
 
     constructor(port, webSocketServer, managers, stores) {
         this.port = port;
+        this.host = "127.0.0.1";
         this.webSocketServer = webSocketServer;
 
         this.callManager = managers.callManager;
@@ -163,6 +164,6 @@ module.exports = class HttpServer {
     }
 
     run() {
-        this.server.listen(this.port);
+        this.server.listen(this.port, this.host);
     }
 }
