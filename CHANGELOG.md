@@ -376,13 +376,17 @@
 
 ## [6.3.4] - 2026-07-13
 
+---
+
+> ⚠️ **FORK NOTICE:**  
+> ⬆️ Fork's releases from this point.
+
+---
+
 ### Changed
 
 - more elegant way to remove trailing slash.
 
----
-> ⚠️ Forked from this point 
----
 
 ## [6.3.3] - 2023-09-28
 
