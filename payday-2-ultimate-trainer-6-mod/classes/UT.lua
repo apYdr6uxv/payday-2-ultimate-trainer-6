@@ -71,6 +71,7 @@ UT.subdueSoundBuffer = nil
 UT.subdueSoundLastPlayedAt = nil
 UT.subdueSoundCooldownSeconds = 1.5
 UT.subdueSoundUnavailableLogged = false
+UT.subdueSoundXAudioInitialized = false
 
 UT.addons = {}
 
@@ -1084,6 +1085,10 @@ function UT:playSubdueSound()
 end
 
 function UT:initializeSubdueSound()
+    if UT.subdueSoundXAudioInitialized then
+        return true
+    end
+
     if not XAudio or not XAudio.Buffer or not XAudio.Source then
         if not UT.subdueSoundUnavailableLogged then
             UT.subdueSoundUnavailableLogged = true
@@ -1092,6 +1097,23 @@ function UT:initializeSubdueSound()
         return false
     end
 
+    if not blt or not blt.xaudio or not blt.xaudio.setup or not blt.xaudio.issetup then
+        return false
+    end
+
+    -- XAudio's Lua wrapper is loaded before its OpenAL context. Its API
+    -- requires setup() to be called before loading any buffer; otherwise the
+    -- native loader raises a fatal OpenAL error that pcall cannot catch.
+    local setupSucceeded = blt.xaudio.setup()
+    if not setupSucceeded or not blt.xaudio.issetup() then
+        if not UT.subdueSoundUnavailableLogged then
+            UT.subdueSoundUnavailableLogged = true
+            UT.Log:warning("Subdue sound unavailable: XAudio setup failed")
+        end
+        return false
+    end
+
+    UT.subdueSoundXAudioInitialized = true
     return true
 end
 

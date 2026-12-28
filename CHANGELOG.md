@@ -1,5 +1,11 @@
 # Change Log
 
+## [6.15.5] - 2026-07-18
+
+### Fixed
+
+- Initialized SuperBLT XAudio before loading the configured subdue sound, preventing its native OpenAL buffer crash
+
 ## [6.15.4] - 2026-07-18
 
 ### Fixed
