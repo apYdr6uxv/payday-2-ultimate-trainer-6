@@ -1,6 +1,7 @@
 const childProcess = require("child_process")
 const crypto = require("crypto");
 const fs = require("fs/promises");
+const http = require("http");
 const path = require("path");
 const util = require("util");
 
@@ -11,7 +12,38 @@ const bundledRuntimePath = path.join(__dirname, ".node-runtime", "current");
 const bundledNodePath = path.join(bundledRuntimePath, "node.exe");
 const bundledNpmPath = path.join(bundledRuntimePath, "npm.cmd");
 const host = "127.0.0.1";
+const runningChildren = new Set();
+let shuttingDown = false;
+let controlServer = null;
 
+function startChild(executable, args, options = {}) {
+    const child = childProcess.spawn(executable, args, {
+        ...options,
+        windowsHide: true,
+        stdio: "ignore"
+    });
+    runningChildren.add(child);
+    child.once("exit", () => runningChildren.delete(child));
+    child.once("error", error => console.error(`Child process failed: ${error.message}`));
+    return child;
+}
+
+async function shutdown(exitCode = 0) {
+    if (shuttingDown) return;
+    shuttingDown = true;
+    for (const child of runningChildren) {
+        if (!child.killed) child.kill();
+    }
+    if (controlServer) {
+        controlServer.close();
+        controlServer = null;
+    }
+    await Promise.allSettled([
+        fs.rm(path.join(__dirname, ".app-url"), { force: true }),
+        fs.rm(path.join(__dirname, "payday-2-ultimate-trainer-6-app", "dist", ".auth-token"), { force: true })
+    ]);
+    process.exit(exitCode);
+}
 
 async function getNodeCommand() {
     try {
@@ -133,17 +165,16 @@ async function run() {
 
     const env = await getEnv();
     const nodeCommand = await getNodeCommand();
-    const npmCommand = await getNpmCommand();
-    const nodePathPrefix = await getNodePathPrefix();
-    const execOptions = nodePathPrefix
-        ? { env: { ...process.env, PATH: `${nodePathPrefix};${process.env.PATH}` } }
-        : undefined;
+    const nodeExecutable = nodeCommand.replace(/^"|"$/g, "");
     const webSocketAuthToken = crypto.randomBytes(32).toString("hex");
     const applicationUrl = `http://${host}:${env.APP_PORT}/#token=${webSocketAuthToken}`;
-    const serverEnv = {
-        ...(execOptions ? execOptions.env : process.env),
-        WEB_SOCKET_AUTH_TOKEN: webSocketAuthToken,
-        APP_ORIGIN: `http://${host}:${env.APP_PORT}`
+    const controlServerPort = Number(env.CONTROL_SERVER_PORT || Number(env.APP_PORT) + 1);
+    const serverExecOptions = {
+        env: {
+            ...process.env,
+            WEB_SOCKET_AUTH_TOKEN: webSocketAuthToken,
+            APP_ORIGIN: `http://${host}:${env.APP_PORT}`
+        }
     };
 
     await fs.writeFile(path.join(__dirname, ".app-url"), applicationUrl, { encoding: "utf8" });
@@ -153,9 +184,42 @@ async function run() {
         { encoding: "utf8" }
     );
 
-    exec(["cd", `"${path.join(__dirname, "payday-2-ultimate-trainer-6-server")}"`, "&&", npmCommand, "run", "start"].join(" "), { env: serverEnv });
+    controlServer = http.createServer((request, response) => {
+        const requestUrl = new URL(request.url, `http://${host}:${controlServerPort}`);
+        const expected = Buffer.from(webSocketAuthToken);
+        const received = Buffer.from(requestUrl.searchParams.get("token") || "");
+        const authenticated = expected.length === received.length
+            && crypto.timingSafeEqual(expected, received);
 
-    exec([nodeCommand, `"${path.join(__dirname, "node_modules", "http-server", "bin", "http-server")}"`, "--port", env.APP_PORT, "-a", host, "-c-1", "--proxy", `"http://${host}:${env.APP_PORT}?"`, `"${path.join(__dirname, "payday-2-ultimate-trainer-6-app", "dist")}"`].join(" "), execOptions);
+        if (!["GET", "POST"].includes(request.method) || requestUrl.pathname !== "/shutdown") {
+            response.writeHead(404);
+            response.end();
+            return;
+        }
+        if (!authenticated) {
+            response.writeHead(401);
+            response.end();
+            return;
+        }
+
+        response.writeHead(204);
+        response.end();
+        setTimeout(() => shutdown(0), 50);
+    });
+    await new Promise((resolve, reject) => {
+        controlServer.once("error", reject);
+        controlServer.listen(controlServerPort, host, resolve);
+    });
+
+    startChild(nodeExecutable, [path.join(__dirname, "payday-2-ultimate-trainer-6-server", "src", "index.js")], serverExecOptions);
+    startChild(nodeExecutable, [
+        path.join(__dirname, "node_modules", "http-server", "bin", "http-server"),
+        "--port", env.APP_PORT,
+        "-a", host,
+        "-c-1",
+        "--proxy", `http://${host}:${env.APP_PORT}?`,
+        path.join(__dirname, "payday-2-ultimate-trainer-6-app", "dist")
+    ]);
 
     console.log("Server & application running...\n");
 
@@ -165,15 +229,35 @@ async function run() {
     console.log("\nClose this window before restarting the game.");
 }
 
+async function stop() {
+    const applicationUrl = await fs.readFile(path.join(__dirname, ".app-url"), { encoding: "utf8" });
+    const token = new URL(applicationUrl).hash.match(/(?:^#|&)token=([a-f0-9]{64})(?:&|$)/i)?.[1];
+    if (!token) throw new Error("No valid running trainer token was found.");
+    const env = await getEnv();
+    const controlServerPort = Number(env.CONTROL_SERVER_PORT || Number(env.APP_PORT) + 1);
+
+    await new Promise((resolve, reject) => {
+        const request = http.request({
+            host,
+            port: controlServerPort,
+            path: `/shutdown?token=${token}`,
+            method: "POST"
+        }, response => {
+            response.resume();
+            response.once("end", () => response.statusCode === 204
+                ? resolve()
+                : reject(new Error(`Shutdown request failed with status ${response.statusCode}.`)));
+        });
+        request.setTimeout(2000, () => request.destroy(new Error("Shutdown request timed out.")));
+        request.once("error", reject);
+        request.end();
+    });
+}
+
 async function test() {
     console.log("--- TEST ---\n");
     console.log("You must close this window before using the mod!\n");
     const nodeCommand = await getNodeCommand();
-    const npmCommand = await getNpmCommand();
-    const nodePathPrefix = await getNodePathPrefix();
-    const execOptions = nodePathPrefix
-        ? { env: { ...process.env, PATH: `${nodePathPrefix};${process.env.PATH}` } }
-        : undefined;
 
     process.stdout.write("Checking Node.js version...");
 
@@ -199,10 +283,10 @@ async function test() {
         },
         {
             message: "Testing server...",
-            command: ["cd", `"${path.join(__dirname, "payday-2-ultimate-trainer-6-server")}"`, "&&", npmCommand, "run", "start"].join(" "),
+            command: [nodeCommand, `"${path.join(__dirname, "payday-2-ultimate-trainer-6-server", "src", "index.js")}"`].join(" "),
             execOptions: {
                 env: {
-                    ...(execOptions ? execOptions.env : process.env),
+                    ...process.env,
                     WEB_SOCKET_AUTH_TOKEN: testWebSocketAuthToken,
                     APP_ORIGIN: `http://${host}:${env.APP_PORT}`
                 }
@@ -234,7 +318,7 @@ async function test() {
 
 async function main() {
     // Prevent window from closing
-    setInterval(() => { }, 60000);
+    const keepAlive = setInterval(() => { }, 60000);
 
     console.log("PAYDAY 2 - Ultimate Trainer 6 Fork 2026-07\n");
 
@@ -257,6 +341,11 @@ async function main() {
         }
         case "test": {
             await test();
+            break;
+        }
+        case "stop": {
+            await stop();
+            clearInterval(keepAlive);
             break;
         }
         default: {

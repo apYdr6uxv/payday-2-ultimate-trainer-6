@@ -1,5 +1,17 @@
 # Change Log
 
+## [6.8.0] - 2026-07-13
+
+### Added
+
+- Added a SuperBLT `SetupOnQuit` hook that requests authenticated trainer shutdown when PAYDAY exits normally
+- Added a launcher-owned localhost control endpoint on port 1141
+
+### Changed
+
+- The launcher now tracks the WebSocket/API and static-server child processes and shuts both down together
+- Ephemeral `.app-url` and `.auth-token` files are removed during graceful shutdown
+
 ## [6.7.5] - 2026-07-13
 
 ### Fixed

@@ -159,6 +159,11 @@ function UT:runTest()
     os.execute("start \"\" /B \"" .. rootPath .. "\\.node-runtime\\current\\node.exe\" \"" .. rootPath .. "\\index.js\" test & pause >nul")
 end
 
+function UT:stopServer()
+    local rootPath = UT.rootPath:gsub("/", "\\")
+    os.execute("cmd.exe /c start node \"" .. rootPath .. "\\index.js\" stop")
+end
+
 function UT:requestCalls()
     local url = UT_SERVER_URL .. "/get-calls"
     local callback = function(data)
