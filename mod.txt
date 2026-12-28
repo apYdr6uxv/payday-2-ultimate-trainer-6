@@ -1,7 +1,7 @@
 {
     "name": "Ultimate Trainer 6",
     "description": "Ultimate Trainer 6",
-    "author": "Pierre Josselin",
+    "author": "Forked original work by: Pierre Josselin",
     "version": "6.3.3",
     "hooks": [
         {

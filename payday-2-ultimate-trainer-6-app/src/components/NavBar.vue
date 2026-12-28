@@ -24,7 +24,7 @@ export default {
 <template>
     <nav class="navbar navbar-expand-xl bg-primary" data-bs-theme="dark">
         <div class="container-fluid">
-            <span class="navbar-brand">Ultimate Trainer 6</span>
+            <span class="navbar-brand">Ultimate Trainer 6 Fork 2026-07</span>
             <button class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbar-supported-content">
                 <span class="navbar-toggler-icon" />
             </button>

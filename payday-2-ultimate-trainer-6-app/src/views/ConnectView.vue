@@ -68,7 +68,7 @@ export default {
     <div class="d-flex align-items-center justify-content-center h-100">
         <div style="width: 100%; max-width: 450px;" class="card m-4">
             <div class="card-header d-flex justify-content-between align-items-center">
-                <span>PAYDAY 2 - Ultimate Trainer 6</span>
+                <span>PAYDAY 2 - Ultimate Trainer 6 Fork 2026-07</span>
                 <a href="#" data-bs-toggle="modal" data-bs-target="#about-modal">{{ $t("main.about") }}</a>
             </div>
             <div class="card-body">

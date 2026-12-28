@@ -151,7 +151,7 @@ async function main() {
     // Prevent window from closing
     setInterval(() => { }, 60000);
 
-    console.log("PAYDAY 2 - Ultimate Trainer 6\n");
+    console.log("PAYDAY 2 - Ultimate Trainer 6 Fork 2026-07\n");
 
     if (process.platform !== "win32") {
         throw new Error("Platform not supported.");

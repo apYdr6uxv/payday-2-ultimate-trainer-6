@@ -1,6 +1,6 @@
 This document is also available in: [English](https://github.com/pierre-josselin/payday-2-ultimate-trainer-6/blob/main/README.md)
 
-# PAYDAY 2 - Ultimate Trainer 6
+# PAYDAY 2 - Ultimate Trainer 6 Fork 2026-07
 
 <img src="https://i.imgur.com/DSVL8hU.png" width="650">
 
