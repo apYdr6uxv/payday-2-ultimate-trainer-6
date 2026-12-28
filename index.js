@@ -53,6 +53,9 @@ async function shutdown(exitCode = 0) {
     }
     if (controlServer) {
         controlServer.close();
+        if (typeof controlServer.closeAllConnections === "function") {
+            controlServer.closeAllConnections();
+        }
         controlServer = null;
     }
     if (gameExitMonitor) {

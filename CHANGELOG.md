@@ -1,5 +1,13 @@
 # Change Log
 
+## [6.8.5] - 2026-07-13
+
+### Fixed
+
+- Made normal main-menu shutdown synchronous so Alt+F4 cannot terminate the stop helper before it contacts the launcher
+- Detached the longer loading-screen exit watcher so its guarded checks do not block PAYDAY shutdown
+- Fixed a control-connection deadlock that could leave the synchronous stop helper and launcher processes waiting after all ports had closed
+
 ## [6.8.2] - 2026-07-13
 
 ### Fixed
