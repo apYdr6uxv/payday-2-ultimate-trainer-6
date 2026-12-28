@@ -1,7 +1,6 @@
 const childProcess = require("child_process")
 const crypto = require("crypto");
 const fs = require("fs/promises");
-const os = require("os");
 const path = require("path");
 const util = require("util");
 
@@ -147,6 +146,8 @@ async function run() {
         APP_ORIGIN: `http://${host}:${env.APP_PORT}`
     };
 
+    await fs.writeFile(path.join(__dirname, ".app-url"), applicationUrl, { encoding: "utf8" });
+
     exec(["cd", `"${path.join(__dirname, "payday-2-ultimate-trainer-6-server")}"`, "&&", npmCommand, "run", "start"].join(" "), { env: serverEnv });
 
     exec([nodeCommand, `"${path.join(__dirname, "node_modules", "http-server", "bin", "http-server")}"`, "--port", env.APP_PORT, "--proxy", `"http://127.0.0.1:${env.APP_PORT}?"`, `"${path.join(__dirname, "payday-2-ultimate-trainer-6-app", "dist")}"`].join(" "), execOptions);
@@ -154,14 +155,7 @@ async function run() {
     console.log("Server & application running...\n");
 
     console.log("Application URL:");
-
-    let networkInterfaces = Object.values(os.networkInterfaces()).flat(1);
-    networkInterfaces = networkInterfaces.filter(networkInterface => ["IPv4", 4].includes(networkInterface.family));
-    networkInterfaces.sort((a, b) => a.internal < b.internal ? 1 : -1);
-
-    for (const networkInterface of networkInterfaces) {
-        console.log(`http://${networkInterface.address}:${env.APP_PORT}/#token=${webSocketAuthToken} (from ${networkInterface.internal ? "this computer" : "local network"})`);
-    }
+    console.log(`${applicationUrl} (from this computer)`);
 
     console.log("\nClose this window before restarting the game.");
 }

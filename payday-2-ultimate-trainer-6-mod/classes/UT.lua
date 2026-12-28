@@ -145,15 +145,18 @@ function UT:loadUltimateTrainerMenuButton()
 end
 
 function UT:openApp()
-    managers.network.account:overlay_activate("url", UT_APP_URL)
+    local applicationUrl = UT.Utility:readFile(UT.rootPath .. "/.app-url")
+    managers.network.account:overlay_activate("url", applicationUrl or UT_APP_URL)
 end
 
 function UT:runServer()
-    os.execute("start /B node \"" .. UT.rootPath:gsub("/", "\\") .. "\\index.js\" run")
+    local rootPath = UT.rootPath:gsub("/", "\\")
+    os.execute("start \"\" /B \"" .. rootPath .. "\\.node-runtime\\current\\node.exe\" \"" .. rootPath .. "\\index.js\" run")
 end
 
 function UT:runTest()
-    os.execute("start /B node \"" .. UT.rootPath:gsub("/", "\\") .. "\\index.js\" test & pause >nul")
+    local rootPath = UT.rootPath:gsub("/", "\\")
+    os.execute("start \"\" /B \"" .. rootPath .. "\\.node-runtime\\current\\node.exe\" \"" .. rootPath .. "\\index.js\" test & pause >nul")
 end
 
 function UT:requestCalls()

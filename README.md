@@ -53,7 +53,7 @@ Ultimate Trainer 6 is a revolutionary mod for PAYDAY 2. It includes a complete c
     - Start the game
     - Press *yes* when prompted to download the basemod
 - Install [**Node.js**](https://nodejs.org/en) 18
-    - Download [**Node.js**](https://nodejs.org/en) 18 ([direct download](https://nodejs.org/dist/v18.17.0/node-v18.17.0-x64.msi))
+    - Node.js 24.18.0 LTS is bundled under `.node-runtime`; no separate Node.js installation is required
     - Install it leaving all default options
     - **Restart your computer**
     > :warning: Restarting your computer is required for the Node.js path to be properly configured in Windows. Until you restart, the mod probably won't work.

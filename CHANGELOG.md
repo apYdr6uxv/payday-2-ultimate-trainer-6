@@ -1,5 +1,13 @@
 # Change Log
 
+## [6.7.1] - 2026-07-13
+
+### Fixed
+
+- Updated the PAYDAY mod's Lua run/test launch paths from the removed Node.js 18 runtime to bundled Node.js 24.18.0
+- Passed the per-launch authenticated application URL from the Node launcher to the Steam overlay
+- Updated the installer shortcut and documentation to use the bundled Node.js 24 runtime
+
 ## [6.7.0] - 2026-07-13
 
 ### Changed

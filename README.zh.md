@@ -53,7 +53,7 @@ Ultimate Trainer 6 是 PAYDAY 2 的革命性模组。它包含一整套作弊和
     - 打开游戏
     - 点击yes来允许blt来安装
 - 安装 [**Node.js**](https://nodejs.org/en) 18
-    - 下载 [**Node.js**](https://nodejs.org/en) 18 ([direct download](https://nodejs.org/dist/v18.17.0/node-v18.17.0-x64.msi))
+    - Node.js 24.18.0 LTS 已包含在 `.node-runtime` 中；无需单独安装 Node.js
     - 全部默认选项安装
     - **重启电脑**
     > :warning: 重启电脑来使你的Ultimate Trainer 6能成功运行
