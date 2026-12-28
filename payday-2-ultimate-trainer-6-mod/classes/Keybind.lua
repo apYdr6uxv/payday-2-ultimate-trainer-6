@@ -422,6 +422,14 @@ UT.Keybind.actions = {
             UT:sendStorePropertyValue("mission", "enablePreventAlarmTriggering", UT.preventAlarmTriggeringEnabled)
         end
     },
+    ["toggle-subdue-on-alert"] = {
+        conditions = { "is-in-heist", "is-server" },
+        callback = function()
+            UT.subdueOnAlertEnabled = not UT.subdueOnAlertEnabled
+            UT:setSubdueOnAlert(UT.subdueOnAlertEnabled)
+            UT:sendStorePropertyValue("mission", "enableSubdueOnAlert", UT.subdueOnAlertEnabled)
+        end
+    },
     ["toggle-invisible-player"] = {
         conditions = { "is-playing", "is-server" },
         callback = function()

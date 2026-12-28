@@ -113,6 +113,9 @@ export default {
         setPreventAlarmTriggering() {
             this.callStore.addCall(["UT:setPreventAlarmTriggering", this.missionStore.enablePreventAlarmTriggering]);
         },
+        setSubdueOnAlert() {
+            this.callStore.addCall(["UT:setSubdueOnAlert", this.missionStore.enableSubdueOnAlert]);
+        },
         setNoClip() {
             this.callStore.addCall(["UT:setNoClip", this.missionStore.enableNoClip, this.missionStore.noClipSpeed]);
         },
@@ -379,6 +382,10 @@ export default {
                                         <label for="enable-prevent-alarm-triggering" class="form-check-label">{{ $t("main.prevent_alarm_triggering") }}
                                             <BugIcon class="ms-3" />
                                         </label>
+                                    </div>
+                                    <div class="form-check form-switch mt-3">
+                                        <input id="enable-subdue-on-alert" v-model="missionStore.enableSubdueOnAlert" class="form-check-input" type="checkbox" :disabled="!mainStore.isServer" @change="setSubdueOnAlert">
+                                        <label for="enable-subdue-on-alert" class="form-check-label">{{ $t("main.subdue_on_alert") }}</label>
                                     </div>
                                     <div class="form-check form-switch mt-3">
                                         <input id="enable-invisible-player" v-model="missionStore.enableInvisiblePlayer" class="form-check-input" type="checkbox" :disabled="!mainStore.isServer || !mainStore.isPlaying" @change="setInvisiblePlayer">

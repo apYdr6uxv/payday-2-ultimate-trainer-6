@@ -1,5 +1,13 @@
 # Change Log
 
+## [6.13.0] - 2026-07-18
+
+### Added
+
+- Added a host-only Subdue on Alert toggle and keybind
+  - Alerted police surrender and alerted civilians are automatically tied without the normal police-hostage limit
+  - It is independent from Prevent Alarm Triggering; alerts continue to propagate to other listeners
+
 ## [6.12.0] - 2026-07-18
 
 ### Added

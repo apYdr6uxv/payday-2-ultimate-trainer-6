@@ -23,6 +23,7 @@ UT.unlimitedEquipmentConsumableSpecials = {
 
 UT.xRayEnabled = false
 UT.preventAlarmTriggeringEnabled = false
+UT.subdueOnAlertEnabled = false
 UT.invisiblePlayerEnabled = false
 UT.noClipEnabled = false
 UT.disableAIEnabled = false
@@ -975,23 +976,97 @@ end
 
 function UT:tieAllCivilians()
     for key, data in pairs(managers.enemy:all_civilians()) do
-        local brain = data.unit:brain()
-
-        if brain:is_tied() then
-            goto continue
-        end
-
-        brain:action_request({
-            clamp_to_graph = true,
-            variant = "halt",
-            body_part = 1,
-            type = "act"
-        })
-        brain._current_logic.on_intimidated(brain._logic_data, UT.maxInteger, UT.GameUtility:getPlayerUnit(), true)
-        brain:on_tied(UT.GameUtility:getPlayerUnit())
+        UT:tieCivilian(data.unit)
 
         ::continue::
     end
+end
+
+function UT:tieCivilian(unit)
+    local brain = unit:brain()
+
+    if brain:is_tied() then
+        return false
+    end
+
+    brain:action_request({
+        clamp_to_graph = true,
+        variant = "halt",
+        body_part = 1,
+        type = "act"
+    })
+    brain._current_logic.on_intimidated(brain._logic_data, UT.maxInteger, UT.GameUtility:getPlayerUnit(), true)
+    brain:on_tied(UT.GameUtility:getPlayerUnit())
+
+    return brain:is_tied()
+end
+
+function UT:getPoliceSurrenderState(unit)
+    local brain = UT.GameUtility:isUnitAlive(unit) and unit:brain() or nil
+    local logicData = brain and brain._logic_data or nil
+    local currentLogic = brain and brain._current_logic or nil
+    local objective = logicData and logicData.objective or nil
+
+    return {
+        brain = brain,
+        logicData = logicData,
+        currentLogic = currentLogic,
+        logicName = brain and brain._current_logic_name or nil,
+        logicDataName = logicData and logicData.name or nil,
+        logicDataIdentity = logicData and tostring(logicData) or "nil",
+        objectiveType = objective and objective.type or "nil"
+    }
+end
+
+function UT:isPoliceAlreadySubduedState(state)
+    local brain = state and state.brain
+    local logicData = state and state.logicData
+    return (brain and brain:surrendered())
+        or (logicData and logicData.name == "intimidated")
+        or (logicData and logicData.internal_data and logicData.internal_data.tied)
+end
+
+function UT:isPoliceAlreadySubdued(unit)
+    return UT:isPoliceAlreadySubduedState(UT:getPoliceSurrenderState(unit))
+end
+
+function UT:forcePoliceSurrender(unit)
+    local brain = UT.GameUtility:isUnitAlive(unit) and unit:brain() or nil
+    local playerUnit = UT.GameUtility:getPlayerUnit()
+    if not brain or not playerUnit then
+        return false, "missing brain or player", UT:getPoliceSurrenderState(unit)
+    end
+
+    brain:set_objective({
+        type = "surrender",
+        params = {
+            effect = UT.maxInteger,
+            aggressor_unit = playerUnit
+        }
+    })
+
+    local surrendered = brain:surrendered()
+    return surrendered, surrendered and nil or "surrender objective was not accepted", UT:getPoliceSurrenderState(unit)
+end
+
+function UT:subdueUnitOnAlert(unit, alertType, feature)
+    if not UT.GameUtility:isServer() or not UT.GameUtility:isUnitAlive(unit) then
+        return false
+    end
+
+    if unit:in_slot(managers.slot:get_mask("civilians")) then
+        return UT:tieCivilian(unit)
+    end
+
+    if UT:isPoliceAlreadySubdued(unit) then
+        return true
+    end
+
+    local subdued = UT:forcePoliceSurrender(unit)
+    if subdued then
+        UT.Log:info("Subdue on Alert subdued police unit " .. tostring(unit:key()) .. " from " .. tostring(alertType or "direct alert"))
+    end
+    return subdued
 end
 
 function UT:convertAllEnemies()
@@ -1073,6 +1148,11 @@ function UT:setPreventAlarmTriggering(enabled)
         GroupAIStateBase.on_police_called = GroupAIStateBase.orig.on_police_called
     end
     UT.preventAlarmTriggeringEnabled = enabled
+end
+
+function UT:setSubdueOnAlert(enabled)
+    UT.subdueOnAlertEnabled = enabled and true or false
+    UT.Log:info("Subdue on Alert " .. (UT.subdueOnAlertEnabled and "enabled" or "disabled"))
 end
 
 function UT:setNoClip(enabled, speed)

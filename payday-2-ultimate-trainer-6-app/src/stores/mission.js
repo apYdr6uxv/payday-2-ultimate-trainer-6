@@ -9,6 +9,7 @@ export const useMissionStore = defineStore("mission", {
     state: () => ({
         enableXRay: false,
         enablePreventAlarmTriggering: false,
+        enableSubdueOnAlert: false,
         enableNoClip: false,
         enableInvisiblePlayer: false,
         enableDisableAI: false,

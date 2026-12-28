@@ -3,6 +3,7 @@ module.exports = class MissionStore {
     defaultState = {
         enableXRay: false,
         enablePreventAlarmTriggering: false,
+        enableSubdueOnAlert: false,
         enableNoClip: false,
         enableInvisiblePlayer: false,
         enableDisableAI: false,

@@ -300,6 +300,7 @@ export default {
                 "replenish-body-bags": `${this.$t("main.replenish")} - ${this.$t("main.body_bags")}`,
                 "toggle-x-ray": this.$t("main.x_ray"),
                 "toggle-prevent-alarm-triggering": this.$t("main.prevent_alarm_triggering"),
+                "toggle-subdue-on-alert": this.$t("main.subdue_on_alert"),
                 "toggle-invisible-player": this.$t("main.invisible_player"),
                 "toggle-no-clip": this.$t("main.no_clip"),
                 "toggle-disable-ai": this.$t("main.disable_ai"),
@@ -487,7 +488,7 @@ export default {
                     <div class="mb-3" v-else>
                         <label for="key" class="form-label">{{ $t("main.key") }}</label>
                         <select id="key" v-model="selectedKey" class="form-select" required>
-                            <option v-for="key in keys" :key="key" :value="key">{{ key.toUpperCase() }}</option>
+                            <option v-for="key in keys" :value="key">{{ key.toUpperCase() }}</option>
                         </select>
                         <div class="form-text">{{ $t("dialogs.keys_info") }}</div>
                     </div>
@@ -524,7 +525,7 @@ export default {
                             </tr>
                         </thead>
                         <tbody>
-                            <tr v-for="(keybind, index) in settingsStore.keybinds" :key="`${keybind.name}-${keybind.key}-${index}`">
+                            <tr v-for="(keybind, index) in settingsStore.keybinds">
                                 <td class="bg-transparent">
                                     <span>{{ locales[keybind.name] }}</span>
                                     <span v-if="keybind.argument" class="ms-2">({{ keybind.name == "run-keybind-addon" ? getKeybindAddonName(keybind.argument) : keybind.argument }})</span>
