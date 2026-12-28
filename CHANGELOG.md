@@ -1,5 +1,12 @@
 # Change Log
 
+## [6.11.1] - 2026-07-17
+
+### Fixed
+
+- Counterfeit mission: Unable to take the money printer plates out of the machine, if Unlimited Equipment is enabled
+- Brooklyn Bank mission: Unable to pick saw after cutting, if Unlimited Equipment is enabled
+
 ## [6.11.0] - 2026-07-13
 
 ### Added

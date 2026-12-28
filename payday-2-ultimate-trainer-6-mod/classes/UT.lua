@@ -16,6 +16,10 @@ UT.sawLimitationNotifiedLevelId = nil
 UT.sawDeviceDeniedLevels = {
     jolly = true
 }
+UT.unlimitedEquipmentConsumableSpecials = {
+    plates = true,
+    saw = true
+}
 
 UT.xRayEnabled = false
 UT.preventAlarmTriggeringEnabled = false
@@ -727,7 +731,11 @@ function UT:setUnlimitedEquipment(enabled)
 
         function PlayerManager:remove_equipment() end
 
-        function PlayerManager:remove_special() end
+        function PlayerManager:remove_special(name)
+            if UT.unlimitedEquipmentConsumableSpecials[name] then
+                return PlayerManager.orig.remove_special(self, name)
+            end
+        end
 
         function PlayerManager:add_grenade_amount(amount, sync)
             if amount < 0 then
