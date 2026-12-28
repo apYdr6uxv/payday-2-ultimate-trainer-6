@@ -1,5 +1,11 @@
 # Change Log
 
+## [6.16.8] - 2026-07-18
+
+### Fixed
+
+- Applied **Kill Unsubduable Aggressive Enemies on Sight** inside `CopLogicSniper`, so ordinary snipers use the same verified-sight check as other enemy detection states
+
 ## [6.16.7] - 2026-07-18
 
 ### Changed

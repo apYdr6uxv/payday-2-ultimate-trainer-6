@@ -2,7 +2,7 @@
     "name": "Ultimate Trainer 6",
     "description": "Ultimate Trainer 6",
     "author": "Forked original work by: Pierre Josselin",
-    "version": "6.16.7",
+    "version": "6.16.8",
     "blt_version": 2,
     "hooks": [
         {
@@ -48,6 +48,10 @@
         {
             "hook_id": "lib/units/enemies/cop/logics/coplogicattack",
             "script_path": "payday-2-ultimate-trainer-6-mod/hooks/lib/units/enemies/cop/logics/coplogicattack.lua"
+        },
+        {
+            "hook_id": "lib/units/enemies/cop/logics/coplogicsniper",
+            "script_path": "payday-2-ultimate-trainer-6-mod/hooks/lib/units/enemies/cop/logics/coplogicsniper.lua"
         },
         {
             "hook_id": "lib/units/civilians/logics/civilianlogicidle",
