@@ -265,6 +265,7 @@ function UT:getGameContext()
     local levelId = isInHeist and Global.game_settings and Global.game_settings.level_id or nil
     return {
         levelId = levelId,
+        sawDevicePlacementBlocked = levelId and UT.sawDeviceDeniedLevels[levelId] or false,
         isInBootup = UT.GameUtility:isInBootup(),
         isInMainMenu = UT.GameUtility:isInMainMenu(),
         isInGame = UT.GameUtility:isInGame(),

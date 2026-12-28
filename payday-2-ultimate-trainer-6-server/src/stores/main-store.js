@@ -3,6 +3,7 @@ module.exports = class MainStore {
     defaultState = {
         isOffline: true,
         levelId: null,
+        sawDevicePlacementBlocked: false,
         isInBootup: false,
         isInMainMenu: false,
         isInGame: false,

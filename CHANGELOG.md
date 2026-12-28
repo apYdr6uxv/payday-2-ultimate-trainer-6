@@ -1,5 +1,12 @@
 # Change Log
 
+## [6.11.0] - 2026-07-13
+
+### Added
+
+- Added a Place Saw Device button beside Place Drills in the Web UI interaction controls
+- Exposed the Lua saw-device denylist state to the Web UI, which disables the button and displays a mission-safety warning on blocked levels such as `jolly`
+
 ## [6.10.0] - 2026-07-13
 
 ### Added

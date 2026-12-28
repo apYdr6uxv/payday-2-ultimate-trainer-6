@@ -4,6 +4,7 @@ export const useMainStore = defineStore("main", {
     state: () => ({
         isOffline: true,
         levelId: null,
+        sawDevicePlacementBlocked: false,
         isInBootup: false,
         isInMainMenu: false,
         isInGame: false,

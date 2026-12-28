@@ -161,6 +161,12 @@ export default {
         placeDrills() {
             this.callStore.addCall(["UT:placeDrills"]);
         },
+        placeSawDevices() {
+            if (this.mainStore.sawDevicePlacementBlocked) {
+                return;
+            }
+            this.callStore.addCall(["UT:placeSawDevices"]);
+        },
         pickUpPackages() {
             this.callStore.addCall(["UT:pickUpPackages"]);
         },
@@ -420,6 +426,9 @@ export default {
                             </div>
                         </div>
                         <div id="interactions-tab" class="tab-pane" tabindex="0">
+                            <div v-if="mainStore.sawDevicePlacementBlocked" class="alert alert-warning mt-4" role="alert">
+                                {{ $t("dialogs.saw_device_placement_blocked") }}
+                            </div>
                             <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4">
                                 <div class="col mt-4">
                                     <div class="ratio interaction-button">
@@ -454,6 +463,11 @@ export default {
                                 <div class="col mt-4">
                                     <div class="ratio interaction-button">
                                         <button class="btn btn-primary" @click="placeDrills">{{ $t("main.place_drills") }}</button>
+                                    </div>
+                                </div>
+                                <div class="col mt-4">
+                                    <div class="ratio interaction-button">
+                                        <button class="btn btn-primary" :disabled="mainStore.sawDevicePlacementBlocked" @click="placeSawDevices">{{ $t("main.place_saw_devices") }}</button>
                                     </div>
                                 </div>
                                 <div class="col mt-4">
