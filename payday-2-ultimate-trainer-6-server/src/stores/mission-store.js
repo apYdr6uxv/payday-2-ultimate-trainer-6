@@ -14,6 +14,7 @@ module.exports = class MissionStore {
         enableRemoveTeamAI: false,
         enableSuspendPointOfNoReturnTimer: false,
         enableUnlimitedPagers: false,
+        enableAutoAnswerPagers: false,
         enableInstantDrilling: false,
         enableCarryStacker: false,
         enableNoCivilianKillPenalty: false,

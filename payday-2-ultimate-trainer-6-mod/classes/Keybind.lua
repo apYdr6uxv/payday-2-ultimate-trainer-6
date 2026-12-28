@@ -510,6 +510,14 @@ UT.Keybind.actions = {
             UT:sendStorePropertyValue("mission", "enableUnlimitedPagers", UT.unlimitedPagersEnabled)
         end
     },
+    ["toggle-auto-answer-pagers"] = {
+        conditions = { "is-in-heist", "is-server" },
+        callback = function()
+            UT.autoAnswerPagersEnabled = not UT.autoAnswerPagersEnabled
+            UT:setAutoAnswerPagers(UT.autoAnswerPagersEnabled)
+            UT:sendStorePropertyValue("mission", "enableAutoAnswerPagers", UT.autoAnswerPagersEnabled)
+        end
+    },
     ["toggle-instant-drilling"] = {
         conditions = { "is-in-heist", "is-server" },
         callback = function()

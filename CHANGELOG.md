@@ -1,5 +1,13 @@
 # Change Log
 
+## [6.16.1] - 2026-07-18
+
+### Added
+
+- Added a host-only **Auto-answer pagers** toggle and keybind
+  - Completes each pager through the normal host-authoritative pager flow
+  - Retains the normal pager-answer limit and failure chance; combine it with **Unlimited pagers** to answer every pager successfully
+
 ## [6.16.0] - 2026-07-18
 
 ### Added

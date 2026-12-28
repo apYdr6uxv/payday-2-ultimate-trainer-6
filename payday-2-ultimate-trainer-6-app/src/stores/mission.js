@@ -20,6 +20,7 @@ export const useMissionStore = defineStore("mission", {
         enableRemoveTeamAI: false,
         enableSuspendPointOfNoReturnTimer: false,
         enableUnlimitedPagers: false,
+        enableAutoAnswerPagers: false,
         enableInstantDrilling: false,
         enableCarryStacker: false,
         enableNoCivilianKillPenalty: false,

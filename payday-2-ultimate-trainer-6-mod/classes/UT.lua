@@ -56,6 +56,7 @@ UT.disableAIEnabled = false
 UT.removeTeamAIEnabled = false
 UT.suspendPointOfNoReturnTimerEnabled = false
 UT.unlimitedPagersEnabled = false
+UT.autoAnswerPagersEnabled = false
 UT.instantDrillingEnabled = false
 UT.noCivilianKillPenaltyEnabled = false
 UT.escortNpcSpeedMultiplierEnabled = false
@@ -1997,6 +1998,10 @@ end
 function UT:setUnlimitedPagers(enabled)
     tweak_data.player.alarm_pager.bluff_success_chance = { 1, 1, 1, 1, enabled and 1 or 0 }
     UT.unlimitedPagersEnabled = enabled
+end
+
+function UT:setAutoAnswerPagers(enabled)
+    UT.autoAnswerPagersEnabled = enabled
 end
 
 function UT:setInstantDrilling(enabled)

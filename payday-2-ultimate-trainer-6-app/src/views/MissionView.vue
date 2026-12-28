@@ -146,6 +146,9 @@ export default {
         setUnlimitedPagers() {
             this.callStore.addCall(["UT:setUnlimitedPagers", this.missionStore.enableUnlimitedPagers]);
         },
+        setAutoAnswerPagers() {
+            this.callStore.addCall(["UT:setAutoAnswerPagers", this.missionStore.enableAutoAnswerPagers]);
+        },
         setInstantDrilling() {
             this.callStore.addCall(["UT:setInstantDrilling", this.missionStore.enableInstantDrilling]);
         },
@@ -445,6 +448,10 @@ export default {
                                     <div class="form-check form-switch mt-3">
                                         <input id="enable-unlimited-pagers" v-model="missionStore.enableUnlimitedPagers" class="form-check-input" type="checkbox" :disabled="!mainStore.isServer" @change="setUnlimitedPagers">
                                         <label for="enable-unlimited-pagers" class="form-check-label">{{ $t("main.unlimited_pagers") }}</label>
+                                    </div>
+                                    <div class="form-check form-switch mt-3">
+                                        <input id="enable-auto-answer-pagers" v-model="missionStore.enableAutoAnswerPagers" class="form-check-input" type="checkbox" :disabled="!mainStore.isServer" @change="setAutoAnswerPagers">
+                                        <label for="enable-auto-answer-pagers" class="form-check-label">{{ $t("main.auto_answer_pagers") }}</label>
                                     </div>
                                     <div class="form-check form-switch mt-3">
                                         <input id="enable-instant-drilling" v-model="missionStore.enableInstantDrilling" class="form-check-input" type="checkbox" :disabled="!mainStore.isServer" @change="setInstantDrilling">
