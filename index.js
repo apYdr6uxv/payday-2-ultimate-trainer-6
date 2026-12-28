@@ -5,6 +5,39 @@ const path = require("path");
 const util = require("util");
 
 const exec = util.promisify(childProcess.exec);
+// The stable runtime directory is intentionally version-independent so future
+// Node upgrades do not require changes throughout the launch chain.
+const bundledRuntimePath = path.join(__dirname, ".node-runtime", "current");
+const bundledNodePath = path.join(bundledRuntimePath, "node.exe");
+const bundledNpmPath = path.join(bundledRuntimePath, "npm.cmd");
+
+
+async function getNodeCommand() {
+    try {
+        await fs.access(bundledNodePath);
+        return `"${bundledNodePath}"`;
+    } catch (error) {
+        return "node";
+    }
+}
+
+async function getNpmCommand() {
+    try {
+        await fs.access(bundledNpmPath);
+        return `"${bundledNpmPath}"`;
+    } catch (error) {
+        return "npm";
+    }
+}
+
+async function getNodePathPrefix() {
+    try {
+        await fs.access(bundledNodePath);
+        return path.dirname(bundledNodePath);
+    } catch (error) {
+        return null;
+    }
+}
 
 async function getEnv() {
     const data = await fs.readFile(path.join(__dirname, ".env"), { encoding: "utf-8" });
@@ -18,6 +51,11 @@ async function getEnv() {
 
 async function install() {
     console.log("--- INSTALLATION ---\n");
+    const npmCommand = await getNpmCommand();
+    const nodePathPrefix = await getNodePathPrefix();
+    const execOptions = nodePathPrefix
+        ? { env: { ...process.env, PATH: `${nodePathPrefix};${process.env.PATH}` } }
+        : undefined;
 
     process.stdout.write("Creating environment file...");
 
@@ -33,25 +71,25 @@ async function install() {
 
     process.stdout.write("Installing project (http-server)...");
 
-    await exec(["cd", `"${__dirname}"`, "&&", "npm", "install"].join(" "));
+    await exec(["cd", `"${__dirname}"`, "&&", npmCommand, "install"].join(" "), execOptions);
 
     process.stdout.write(" OK\n");
 
     process.stdout.write("Installing application...");
 
-    await exec(["cd", `"${path.join(__dirname, "payday-2-ultimate-trainer-6-app")}"`, "&&", "npm", "install"].join(" "));
+    await exec(["cd", `"${path.join(__dirname, "payday-2-ultimate-trainer-6-app")}"`, "&&", npmCommand, "install"].join(" "), execOptions);
 
     process.stdout.write(" OK\n");
 
     process.stdout.write("Building application...");
 
-    await exec(["cd", `"${path.join(__dirname, "payday-2-ultimate-trainer-6-app")}"`, "&&", "npm", "run", "build"].join(" "));
+    await exec(["cd", `"${path.join(__dirname, "payday-2-ultimate-trainer-6-app")}"`, "&&", npmCommand, "run", "build"].join(" "), execOptions);
 
     process.stdout.write(" OK\n");
 
     process.stdout.write("Installing server...");
 
-    await exec(["cd", `"${path.join(__dirname, "payday-2-ultimate-trainer-6-server")}"`, "&&", "npm", "install"].join(" "));
+    await exec(["cd", `"${path.join(__dirname, "payday-2-ultimate-trainer-6-server")}"`, "&&", npmCommand, "install"].join(" "), execOptions);
 
     process.stdout.write(" OK\n");
 
@@ -74,10 +112,16 @@ async function run() {
     }
 
     const env = await getEnv();
+    const nodeCommand = await getNodeCommand();
+    const npmCommand = await getNpmCommand();
+    const nodePathPrefix = await getNodePathPrefix();
+    const execOptions = nodePathPrefix
+        ? { env: { ...process.env, PATH: `${nodePathPrefix};${process.env.PATH}` } }
+        : undefined;
 
-    exec(["cd", `"${path.join(__dirname, "payday-2-ultimate-trainer-6-server")}"`, "&&", "npm", "run", "start"].join(" "));
+    exec(["cd", `"${path.join(__dirname, "payday-2-ultimate-trainer-6-server")}"`, "&&", npmCommand, "run", "start"].join(" "), execOptions);
 
-    exec(["node", `"${path.join(__dirname, "node_modules", "http-server", "bin", "http-server")}"`, "--port", env.APP_PORT, "--proxy", `"http://127.0.0.1:${env.APP_PORT}?"`, `"${path.join(__dirname, "payday-2-ultimate-trainer-6-app", "dist")}"`].join(" "));
+    exec([nodeCommand, `"${path.join(__dirname, "node_modules", "http-server", "bin", "http-server")}"`, "--port", env.APP_PORT, "--proxy", `"http://127.0.0.1:${env.APP_PORT}?"`, `"${path.join(__dirname, "payday-2-ultimate-trainer-6-app", "dist")}"`].join(" "), execOptions);
 
     console.log("Server & application running...\n");
 
@@ -97,10 +141,16 @@ async function run() {
 async function test() {
     console.log("--- TEST ---\n");
     console.log("You must close this window before using the mod!\n");
+    const nodeCommand = await getNodeCommand();
+    const npmCommand = await getNpmCommand();
+    const nodePathPrefix = await getNodePathPrefix();
+    const execOptions = nodePathPrefix
+        ? { env: { ...process.env, PATH: `${nodePathPrefix};${process.env.PATH}` } }
+        : undefined;
 
     process.stdout.write("Checking Node.js version...");
 
-    process.stdout.write(String(process.version).startsWith("v18") ? " OK\n" : ` ${process.version} (could be incompatible)\n`);
+    process.stdout.write(String(process.version).startsWith("v24") ? " OK\n" : ` ${process.version} (could be incompatible)\n`);
 
     process.stdout.write("Checking installation status...");
 
@@ -117,11 +167,11 @@ async function test() {
     const tests = [
         {
             message: "Testing application web server...",
-            command: ["node", `"${path.join(__dirname, "node_modules", "http-server", "bin", "http-server")}"`, "--port", env.APP_PORT, "--proxy", `"http://127.0.0.1:${env.APP_PORT}?"`, `"${path.join(__dirname, "payday-2-ultimate-trainer-6-app", "dist")}"`].join(" ")
+            command: [nodeCommand, `"${path.join(__dirname, "node_modules", "http-server", "bin", "http-server")}"`, "--port", env.APP_PORT, "--proxy", `"http://127.0.0.1:${env.APP_PORT}?"`, `"${path.join(__dirname, "payday-2-ultimate-trainer-6-app", "dist")}"`].join(" ")
         },
         {
             message: "Testing server...",
-            command: ["cd", `"${path.join(__dirname, "payday-2-ultimate-trainer-6-server")}"`, "&&", "npm", "run", "start"].join(" ")
+            command: ["cd", `"${path.join(__dirname, "payday-2-ultimate-trainer-6-server")}"`, "&&", npmCommand, "run", "start"].join(" ")
         }
     ];
 
@@ -129,7 +179,7 @@ async function test() {
         process.stdout.write(test.message);
 
         const result = {};
-        childProcess.exec(test.command, function (error, stdout, stderr) {
+        childProcess.exec(test.command, execOptions, function (error, stdout, stderr) {
             result.error = error;
             result.stdout = stdout;
             result.stderr = stderr;

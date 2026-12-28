@@ -17,7 +17,7 @@ export default {
     },
     computed: {
         sortedAddons() {
-            return this.addonsStore.addons.sort((a, b) => {
+            return [...this.addonsStore.addons].sort((a, b) => {
                 if (a.type != b.type) {
                     return TYPE_ORDER[a.type] - TYPE_ORDER[b.type];
                 }

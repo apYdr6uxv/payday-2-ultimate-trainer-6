@@ -1,5 +1,13 @@
 # Change Log
 
+## [6.4.0] - 2026-07-13
+
+### Changed
+
+- Upgraded the bundled runtime from Node.js 18.17.0 to checksum-verified Node.js 24.18.0 LTS
+- Upgraded security-relevant Node dependencies and regenerated their lockfiles
+- Migrated the frontend build and lint tooling to current major releases
+
 ## [6.3.5] - 2026-07-13
 
 ### Changed
