@@ -1,5 +1,15 @@
 # Change Log
 
+## [6.7.0] - 2026-07-13
+
+### Changed
+
+- Upgraded every remaining direct Node dependency to its current release
+- Upgraded Font Awesome from 6.4.0 to 7.3.0
+- Upgraded Bootstrap and Bootswatch from 5.3.0 to 5.3.8
+- Upgraded Vue Font Awesome, Simple Code Editor, and Vue GitHub Button to their current releases
+- Verified the dependency tree, frontend lint/build, WebSocket security tests, and all npm audits
+
 ## [6.6.0] - 2026-07-13
 
 ### Changed
