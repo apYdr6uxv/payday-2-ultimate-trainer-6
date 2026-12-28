@@ -24,11 +24,26 @@ export function captureAuthToken() {
     return Boolean(authToken);
 }
 
+async function ensureAuthToken() {
+    if (authToken || captureAuthToken()) return true;
+
+    try {
+        const response = await fetch("/.auth-token", { cache: "no-store" });
+        if (!response.ok) return false;
+        const token = (await response.text()).trim();
+        if (!/^[a-f0-9]{64}$/i.test(token)) return false;
+        authToken = token;
+        return true;
+    } catch (error) {
+        return false;
+    }
+}
+
 export function getWebSocket() {
     return ws;
 }
 
-export function createWebSocket(options) {
+export async function createWebSocket(options) {
     const appStore = useAppStore();
     const mainStore = useMainStore();
     const callStore = useCallStore();
@@ -37,7 +52,7 @@ export function createWebSocket(options) {
     const missionStore = useMissionStore();
     const spawnStore = useSpawnStore();
 
-    if (!captureAuthToken()) {
+    if (!await ensureAuthToken()) {
         if (options.connectionErrorCallback) {
             options.connectionErrorCallback();
         }

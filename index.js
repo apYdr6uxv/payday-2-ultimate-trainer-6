@@ -147,10 +147,15 @@ async function run() {
     };
 
     await fs.writeFile(path.join(__dirname, ".app-url"), applicationUrl, { encoding: "utf8" });
+    await fs.writeFile(
+        path.join(__dirname, "payday-2-ultimate-trainer-6-app", "dist", ".auth-token"),
+        webSocketAuthToken,
+        { encoding: "utf8" }
+    );
 
     exec(["cd", `"${path.join(__dirname, "payday-2-ultimate-trainer-6-server")}"`, "&&", npmCommand, "run", "start"].join(" "), { env: serverEnv });
 
-    exec([nodeCommand, `"${path.join(__dirname, "node_modules", "http-server", "bin", "http-server")}"`, "--port", env.APP_PORT, "--proxy", `"http://127.0.0.1:${env.APP_PORT}?"`, `"${path.join(__dirname, "payday-2-ultimate-trainer-6-app", "dist")}"`].join(" "), execOptions);
+    exec([nodeCommand, `"${path.join(__dirname, "node_modules", "http-server", "bin", "http-server")}"`, "--port", env.APP_PORT, "-a", host, "-c-1", "--proxy", `"http://${host}:${env.APP_PORT}?"`, `"${path.join(__dirname, "payday-2-ultimate-trainer-6-app", "dist")}"`].join(" "), execOptions);
 
     console.log("Server & application running...\n");
 
@@ -190,7 +195,7 @@ async function test() {
     const tests = [
         {
             message: "Testing application web server...",
-            command: [nodeCommand, `"${path.join(__dirname, "node_modules", "http-server", "bin", "http-server")}"`, "--port", env.APP_PORT, "--proxy", `"http://127.0.0.1:${env.APP_PORT}?"`, `"${path.join(__dirname, "payday-2-ultimate-trainer-6-app", "dist")}"`].join(" ")
+            command: [nodeCommand, `"${path.join(__dirname, "node_modules", "http-server", "bin", "http-server")}"`, "--port", env.APP_PORT, "-a", host, "-c-1", "--proxy", `"http://${host}:${env.APP_PORT}?"`, `"${path.join(__dirname, "payday-2-ultimate-trainer-6-app", "dist")}"`].join(" ")
         },
         {
             message: "Testing server...",

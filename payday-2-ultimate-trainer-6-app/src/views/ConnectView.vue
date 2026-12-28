@@ -1,7 +1,7 @@
 <script>
 import Modal from "bootstrap/js/dist/modal";
 
-import { createWebSocket } from "@/web-socket";
+import { captureAuthToken, createWebSocket } from "@/web-socket";
 
 export default {
     data() {
@@ -14,6 +14,7 @@ export default {
     },
     created() {
         this.host = window.location.hostname;
+        captureAuthToken();
     },
     mounted() {
         document.documentElement.style.height = "100%";

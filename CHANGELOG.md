@@ -1,5 +1,18 @@
 # Change Log
 
+## [6.7.5] - 2026-07-13
+
+### Fixed
+
+- Disabled browser caching for the locally served frontend so Steam Overlay does not keep running stale version/update-check code after an upgrade
+
+## [6.7.4] - 2026-07-13
+
+### Fixed
+
+- Made WebSocket authentication survive Steam overlay caching, reloads, and plain application URLs
+- The local application can now recover its per-launch token from a same-origin, non-cached runtime file
+
 ## [6.7.3] - 2026-07-13
 
 ### Fixed
