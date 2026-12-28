@@ -1,5 +1,11 @@
 # Change Log
 
+## [6.16.9] - 2026-07-18
+
+### Fixed
+
+- Prevented the mission-end crash caused by an intimidated hostage retaining a rescuer whose objective has already been cleared
+
 ## [6.16.8] - 2026-07-18
 
 ### Fixed
