@@ -22,6 +22,12 @@ export default {
             }
         });
 
+        this.$watch("settingsStore.escortNpcSpeedMultiplier", (escortNpcSpeedMultiplier) => {
+            if (!escortNpcSpeedMultiplier) {
+                this.settingsStore.escortNpcSpeedMultiplier = null;
+            }
+        });
+
         this.$watch("settingsStore.throwDistanceMultiplier", (throwDistanceMultiplier) => {
             if (!throwDistanceMultiplier) {
                 this.settingsStore.throwDistanceMultiplier = null;
@@ -136,6 +142,11 @@ export default {
                 this.callStore.addCall(["UT:setMoveSpeedMultiplier", this.settingsStore.enableMoveSpeedMultiplier, this.settingsStore.moveSpeedMultiplier]);
             }
         },
+        setEscortNpcSpeedMultiplier() {
+            if (this.mainStore.isInHeist && this.mainStore.isServer && ((this.settingsStore.enableFasterEscortNpcs && this.settingsStore.escortNpcSpeedMultiplier) || !this.settingsStore.enableFasterEscortNpcs)) {
+                this.callStore.addCall(["UT:setEscortNpcSpeedMultiplier", this.settingsStore.enableFasterEscortNpcs, this.settingsStore.escortNpcSpeedMultiplier]);
+            }
+        },
         setThrowDistanceMultiplier() {
             if (this.mainStore.isInHeist && ((this.settingsStore.enableThrowDistanceMultiplier && this.settingsStore.throwDistanceMultiplier) || !this.settingsStore.enableThrowDistanceMultiplier)) {
                 this.callStore.addCall(["UT:setThrowDistanceMultiplier", this.settingsStore.enableThrowDistanceMultiplier, this.settingsStore.throwDistanceMultiplier]);
@@ -171,6 +182,7 @@ export default {
             this.settingsStore.enableUnlimitedAmmo = false;
             this.settingsStore.enableNoSlowMotion = false;
             this.settingsStore.enableMoveSpeedMultiplier = false;
+            this.settingsStore.enableFasterEscortNpcs = false;
             this.settingsStore.enableThrowDistanceMultiplier = false;
             this.settingsStore.enableFireRateMultiplier = false;
             this.settingsStore.enableDamageMultiplier = false;
@@ -194,6 +206,7 @@ export default {
             this.setUnlimitedAmmo();
             this.setNoSlowMotion();
             this.setMoveSpeedMultiplier();
+            this.setEscortNpcSpeedMultiplier();
             this.setThrowDistanceMultiplier();
             this.setFireRateMultiplier();
             this.setDamageMultiplier();
@@ -329,6 +342,19 @@ export default {
                             </div>
                             <div class="col-3">
                                 <input v-model="settingsStore.moveSpeedMultiplier" type="number" class="form-control form-control-sm border-0 shadow-none bg-transparent text-reset text-end" min="2" max="999" step="1" @change="setMoveSpeedMultiplier">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col mb-3">
+                        <div class="row">
+                            <div class="col-9">
+                                <div class="form-check form-switch">
+                                    <input id="enable-faster-escort-npcs" v-model="settingsStore.enableFasterEscortNpcs" class="form-check-input" type="checkbox" :disabled="!mainStore.isServer" @change="setEscortNpcSpeedMultiplier">
+                                    <label for="enable-faster-escort-npcs" class="form-check-label">{{ $t("main.faster_escort_npcs") }}</label>
+                                </div>
+                            </div>
+                            <div class="col-3">
+                                <input v-model="settingsStore.escortNpcSpeedMultiplier" type="number" class="form-control form-control-sm border-0 shadow-none bg-transparent text-reset text-end" min="1" max="4" step="0.25" :disabled="!mainStore.isServer" @change="setEscortNpcSpeedMultiplier">
                             </div>
                         </div>
                     </div>

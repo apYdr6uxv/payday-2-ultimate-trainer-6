@@ -1,5 +1,12 @@
 # Change Log
 
+## [6.12.0] - 2026-07-18
+
+### Added
+
+- Added a host-only toggle and adjustable 1×–4× multiplier for mission escort NPCs, including Heat Street and Undercover
+  - It accelerates walking while preserving scripted waiting and fear behaviour
+
 ## [6.11.1] - 2026-07-17
 
 ### Fixed

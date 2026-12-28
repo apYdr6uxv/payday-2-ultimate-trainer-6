@@ -31,6 +31,8 @@ UT.suspendPointOfNoReturnTimerEnabled = false
 UT.unlimitedPagersEnabled = false
 UT.instantDrillingEnabled = false
 UT.noCivilianKillPenaltyEnabled = false
+UT.escortNpcSpeedMultiplierEnabled = false
+UT.escortNpcSpeedMultiplier = 2
 
 UT.settings = {}
 UT.backup = {}
@@ -406,6 +408,9 @@ function UT:playerUnitAliveEvent()
     end
     if UT:getSetting("enable-move-speed-multiplier") and UT:getSetting("move-speed-multiplier") then
         UT:setMoveSpeedMultiplier(true, UT:getSetting("move-speed-multiplier"))
+    end
+    if UT:getSetting("enable-faster-escort-npcs") and UT:getSetting("escort-npc-speed-multiplier") then
+        UT:setEscortNpcSpeedMultiplier(true, UT:getSetting("escort-npc-speed-multiplier"))
     end
     if UT:getSetting("enable-throw-distance-multiplier") and UT:getSetting("throw-distance-multiplier") then
         UT:setThrowDistanceMultiplier(true, UT:getSetting("throw-distance-multiplier"))
@@ -864,6 +869,12 @@ function UT:setMoveSpeedMultiplier(enabled, multiplier)
     else
         PlayerManager.movement_speed_multiplier = PlayerManager.orig.movement_speed_multiplier
     end
+end
+
+function UT:setEscortNpcSpeedMultiplier(enabled, multiplier)
+    multiplier = tonumber(multiplier) or 2
+    UT.escortNpcSpeedMultiplierEnabled = enabled and true or false
+    UT.escortNpcSpeedMultiplier = math.max(1, math.min(multiplier, 4))
 end
 
 function UT:setThrowDistanceMultiplier(enabled, multiplier)
