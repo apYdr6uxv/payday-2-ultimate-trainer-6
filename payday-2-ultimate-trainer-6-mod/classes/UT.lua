@@ -270,14 +270,23 @@ function UT:openApp()
     managers.network.account:overlay_activate("url", applicationUrl or UT_APP_URL)
 end
 
+function UT:getNodeCommand()
+    local rootPath = UT.rootPath:gsub("/", "\\")
+    local bundledNodePath = rootPath .. "\\.node-runtime\\current\\node.exe"
+    if UT.Utility:fileExists(bundledNodePath) then
+        return "\"" .. bundledNodePath .. "\""
+    end
+    return "node"
+end
+
 function UT:runServer()
     local rootPath = UT.rootPath:gsub("/", "\\")
-    os.execute("start \"\" /B \"" .. rootPath .. "\\.node-runtime\\current\\node.exe\" \"" .. rootPath .. "\\index.js\" run")
+    os.execute("start \"\" /B " .. UT:getNodeCommand() .. " \"" .. rootPath .. "\\index.js\" run")
 end
 
 function UT:runTest()
     local rootPath = UT.rootPath:gsub("/", "\\")
-    os.execute("start \"\" /B \"" .. rootPath .. "\\.node-runtime\\current\\node.exe\" \"" .. rootPath .. "\\index.js\" test & pause >nul")
+    os.execute("start \"\" /B " .. UT:getNodeCommand() .. " \"" .. rootPath .. "\\index.js\" test & pause >nul")
 end
 
 function UT:stopServer()
