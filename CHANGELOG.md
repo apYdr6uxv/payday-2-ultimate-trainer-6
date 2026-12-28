@@ -1,5 +1,11 @@
 # Change Log
 
+## [6.16.6] - 2026-07-18
+
+### Fixed
+
+- Excluded escort NPCs from Subdue on Detection so their direct sighting response keeps its normal mission behaviour
+
 ## [6.16.5] - 2026-07-18
 
 ### Added

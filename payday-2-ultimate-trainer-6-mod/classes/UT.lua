@@ -1538,6 +1538,10 @@ function UT:subdueUnitOnDetection(unit, attention, reaction, minimumReaction, lo
         return true
     end
 
+    if UT:isEscortUnit(unit) then
+        return false
+    end
+
     if deferPoliceSurrender then
         return UT:queueDetectionPoliceSurrender(unit, reaction, logicName)
     end
