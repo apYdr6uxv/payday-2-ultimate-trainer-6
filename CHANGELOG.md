@@ -1,5 +1,16 @@
 # Change Log
 
+## [6.8.1] - 2026-07-13
+
+### Changed
+
+- The server console now explains that it closes automatically with PAYDAY and can still be closed manually
+
+### Fixed
+
+- Added console-close/process-exit cleanup and child watchdogs so manually closing the launcher continues to stop its child servers
+- Normal authenticated shutdown removes ephemeral credentials; credentials left by an abrupt Windows termination are unusable and overwritten on the next launch
+
 ## [6.8.0] - 2026-07-13
 
 ### Added

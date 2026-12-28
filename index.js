@@ -1,6 +1,7 @@
 const childProcess = require("child_process")
 const crypto = require("crypto");
 const fs = require("fs/promises");
+const fsSync = require("fs");
 const http = require("http");
 const path = require("path");
 const util = require("util");
@@ -26,6 +27,20 @@ function startChild(executable, args, options = {}) {
     child.once("exit", () => runningChildren.delete(child));
     child.once("error", error => console.error(`Child process failed: ${error.message}`));
     return child;
+}
+
+function emergencyCleanup() {
+    for (const child of runningChildren) {
+        if (!child.killed) {
+            try { child.kill(); } catch (error) { }
+        }
+    }
+    for (const file of [
+        path.join(__dirname, ".app-url"),
+        path.join(__dirname, "payday-2-ultimate-trainer-6-app", "dist", ".auth-token")
+    ]) {
+        try { fsSync.rmSync(file, { force: true }); } catch (error) { }
+    }
 }
 
 async function shutdown(exitCode = 0) {
@@ -166,12 +181,18 @@ async function run() {
     const env = await getEnv();
     const nodeCommand = await getNodeCommand();
     const nodeExecutable = nodeCommand.replace(/^"|"$/g, "");
+    const watchdogPath = path.join(__dirname, "runtime", "parent-watchdog.js");
+    const childEnvironment = {
+        ...process.env,
+        TRAINER_LAUNCHER_PID: String(process.pid),
+        TRAINER_ROOT: __dirname
+    };
     const webSocketAuthToken = crypto.randomBytes(32).toString("hex");
     const applicationUrl = `http://${host}:${env.APP_PORT}/#token=${webSocketAuthToken}`;
     const controlServerPort = Number(env.CONTROL_SERVER_PORT || Number(env.APP_PORT) + 1);
     const serverExecOptions = {
         env: {
-            ...process.env,
+            ...childEnvironment,
             WEB_SOCKET_AUTH_TOKEN: webSocketAuthToken,
             APP_ORIGIN: `http://${host}:${env.APP_PORT}`
         }
@@ -211,22 +232,24 @@ async function run() {
         controlServer.listen(controlServerPort, host, resolve);
     });
 
-    startChild(nodeExecutable, [path.join(__dirname, "payday-2-ultimate-trainer-6-server", "src", "index.js")], serverExecOptions);
+    startChild(nodeExecutable, ["--require", watchdogPath, path.join(__dirname, "payday-2-ultimate-trainer-6-server", "src", "index.js")], serverExecOptions);
     startChild(nodeExecutable, [
+        "--require", watchdogPath,
         path.join(__dirname, "node_modules", "http-server", "bin", "http-server"),
         "--port", env.APP_PORT,
         "-a", host,
         "-c-1",
         "--proxy", `http://${host}:${env.APP_PORT}?`,
         path.join(__dirname, "payday-2-ultimate-trainer-6-app", "dist")
-    ]);
+    ], { env: childEnvironment });
 
     console.log("Server & application running...\n");
 
     console.log("Application URL:");
     console.log(`${applicationUrl} (from this computer)`);
 
-    console.log("\nClose this window before restarting the game.");
+    console.log("\nThis window will close automatically when PAYDAY exits.");
+    console.log("You can also close it manually to stop the trainer servers.");
 }
 
 async function stop() {
@@ -353,6 +376,11 @@ async function main() {
         }
     }
 }
+
+process.once("SIGINT", () => shutdown(0));
+process.once("SIGTERM", () => shutdown(0));
+process.once("SIGHUP", () => shutdown(0));
+process.once("exit", emergencyCleanup);
 
 main().catch(error => {
     console.error("\n\nAn error has occurred:\n");
