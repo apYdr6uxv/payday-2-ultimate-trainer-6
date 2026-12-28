@@ -1,5 +1,12 @@
 # Change Log
 
+## [6.4.1] - 2026-07-13
+
+### Fixed
+
+- Reapply the "Can run with any bag" setting after a level loads
+  - Checked the remaining level-load setting-to-setter mappings for similar copy/paste errors; no others were found
+
 ## [6.4.0] - 2026-07-13
 
 ### Changed

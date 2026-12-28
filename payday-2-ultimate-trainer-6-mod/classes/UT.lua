@@ -315,7 +315,7 @@ function UT:playerUnitAliveEvent()
         UT:setCanRunDirectional(true)
     end
     if UT:getSetting("enable-can-run-with-any-bag") then
-        UT:setCanRunDirectional(true)
+        UT:setCanRunWithAnyBag(true)
     end
     if UT:getSetting("enable-instant-mask-on") then
         UT:setInstantMaskOn(true)
