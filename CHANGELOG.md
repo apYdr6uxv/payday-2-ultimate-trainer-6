@@ -1,5 +1,12 @@
 # Change Log
 
+## [6.16.10] - 2026-07-18
+
+### Added
+
+- Added a host-only **Disable police truck turrets** Mission toggle and keybind
+  - Disables only newly activated SWAT-van turret modules; it is independent of **Disable AI**
+
 ## [6.16.9] - 2026-07-18
 
 ### Fixed

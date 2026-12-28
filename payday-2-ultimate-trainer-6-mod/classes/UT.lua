@@ -53,6 +53,7 @@ UT.killUnsubduableAggressiveEnemyIntentLog = {}
 UT.invisiblePlayerEnabled = false
 UT.noClipEnabled = false
 UT.disableAIEnabled = false
+UT.disablePoliceTruckTurretsEnabled = false
 UT.disableCamerasEnabled = false
 UT.removeTeamAIEnabled = false
 UT.suspendPointOfNoReturnTimerEnabled = false
@@ -1906,6 +1907,57 @@ end
 function UT:setKillUnsubduableAggressiveEnemiesOnSight(enabled)
     UT.killUnsubduableAggressiveEnemiesOnSightEnabled = enabled and true or false
     UT.Log:info("Kill Unsubduable Aggressive Enemies on Sight " .. (UT.killUnsubduableAggressiveEnemiesOnSightEnabled and "enabled" or "disabled"))
+end
+
+function UT:setDisablePoliceTruckTurrets(enabled)
+    UT.disablePoliceTruckTurretsEnabled = enabled and true or false
+    UT.Log:info("Disable Police Truck Turrets " .. (UT.disablePoliceTruckTurretsEnabled and "enabled" or "disabled"))
+
+    if not UT.disablePoliceTruckTurretsEnabled then
+        return
+    end
+
+    local groupAIManager = managers and managers.groupai
+    local groupAIState = groupAIManager and groupAIManager:state()
+    local turrets = groupAIState and groupAIState:turrets()
+    if not turrets then
+        return
+    end
+
+    for _, unit in pairs(turrets) do
+        local base = unit and unit:base()
+        local tweakTableId = base and base._tweak_table
+        UT:logPoliceTruckTurretObserved("already-registered", unit, tweakTableId)
+        UT:disablePoliceTruckTurret(unit, tweakTableId)
+    end
+end
+
+function UT:logPoliceTruckTurretObserved(event, unit, tweakTableId)
+    if not UT.disablePoliceTruckTurretsEnabled then
+        return
+    end
+
+    local unitName = unit and unit:name()
+    UT.Log:info("[disable-police-truck-turrets] " .. tostring(event)
+        .. " unit=" .. tostring(unitName)
+        .. " tweak=" .. tostring(tweakTableId))
+end
+
+function UT:disablePoliceTruckTurret(unit, tweakTableId)
+    if not UT.disablePoliceTruckTurretsEnabled
+        or not UT.GameUtility:isServer()
+        or tostring(tweakTableId) ~= "swat_van_turret_module" then
+        return false
+    end
+
+    local damage = unit and unit:character_damage()
+    if not damage or not damage.disable then
+        return false
+    end
+
+    damage:disable(nil, "explosion")
+    UT.Log:info("[disable-police-truck-turrets] disabled-on-spawn")
+    return true
 end
 
 function UT:resetSubdueMissionToggles()

@@ -486,6 +486,14 @@ UT.Keybind.actions = {
             UT:sendStorePropertyValue("mission", "enableDisableAI", UT.disableAIEnabled)
         end
     },
+    ["toggle-disable-police-truck-turrets"] = {
+        conditions = { "is-in-heist", "is-server" },
+        callback = function()
+            UT.disablePoliceTruckTurretsEnabled = not UT.disablePoliceTruckTurretsEnabled
+            UT:setDisablePoliceTruckTurrets(UT.disablePoliceTruckTurretsEnabled)
+            UT:sendStorePropertyValue("mission", "enableDisablePoliceTruckTurrets", UT.disablePoliceTruckTurretsEnabled)
+        end
+    },
     ["toggle-disable-cameras"] = {
         conditions = { "is-in-heist", "is-server" },
         callback = function()

@@ -23,6 +23,7 @@ const favoriteMissionToggleActions = [
     ["enableNoClip", "setNoClip"],
     ["enableInvisiblePlayer", "setInvisiblePlayer"],
     ["enableDisableAI", "setDisableAI"],
+    ["enableDisablePoliceTruckTurrets", "setDisablePoliceTruckTurrets"],
     ["enableDisableCameras", "setDisableCameras"],
     ["enableRemoveTeamAI", "setRemoveTeamAI"],
     ["enableSuspendPointOfNoReturnTimer", "setSuspendPointOfNoReturnTimer"],
@@ -45,6 +46,7 @@ const favoriteMissionToggleLabels = {
     enableNoClip: "no_clip",
     enableInvisiblePlayer: "invisible_player",
     enableDisableAI: "disable_ai",
+    enableDisablePoliceTruckTurrets: "disable_police_truck_turrets",
     enableDisableCameras: "disable_cameras",
     enableRemoveTeamAI: "remove_team_ai",
     enableSuspendPointOfNoReturnTimer: "suspend_point_of_no_return_timer",
@@ -193,6 +195,9 @@ export default {
         },
         setDisableAI() {
             this.callStore.addCall(["UT:setDisableAI", this.missionStore.enableDisableAI]);
+        },
+        setDisablePoliceTruckTurrets() {
+            this.callStore.addCall(["UT:setDisablePoliceTruckTurrets", this.missionStore.enableDisablePoliceTruckTurrets]);
         },
         setDisableCameras() {
             this.callStore.addCall(["UT:setDisableCameras", this.missionStore.enableDisableCameras]);
@@ -554,6 +559,10 @@ export default {
                                     <div class="form-check form-switch mt-3">
                                         <input id="enable-disable-ai" v-model="missionStore.enableDisableAI" class="form-check-input" type="checkbox" :disabled="!mainStore.isServer" @change="setDisableAI">
                                         <label for="enable-disable-ai" class="form-check-label">{{ $t("main.disable_ai") }}</label>
+                                    </div>
+                                    <div class="form-check form-switch mt-3">
+                                        <input id="enable-disable-police-truck-turrets" v-model="missionStore.enableDisablePoliceTruckTurrets" class="form-check-input" type="checkbox" :disabled="!mainStore.isServer" @change="setDisablePoliceTruckTurrets">
+                                        <label for="enable-disable-police-truck-turrets" class="form-check-label">{{ $t("main.disable_police_truck_turrets") }}</label>
                                     </div>
                                     <div class="form-check form-switch mt-3">
                                         <input id="enable-disable-cameras" v-model="missionStore.enableDisableCameras" class="form-check-input" type="checkbox" :disabled="!mainStore.isServer" @change="setDisableCameras">

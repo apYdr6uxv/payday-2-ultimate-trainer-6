@@ -17,6 +17,7 @@ export const useMissionStore = defineStore("mission", {
         enableNoClip: false,
         enableInvisiblePlayer: false,
         enableDisableAI: false,
+        enableDisablePoliceTruckTurrets: false,
         enableDisableCameras: false,
         enableRemoveTeamAI: false,
         enableSuspendPointOfNoReturnTimer: false,
