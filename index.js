@@ -16,6 +16,8 @@ const host = "127.0.0.1";
 const runningChildren = new Set();
 let shuttingDown = false;
 let controlServer = null;
+let gameExitMonitor = null;
+let gameExitCheckRunning = false;
 
 function startChild(executable, args, options = {}) {
     const child = childProcess.spawn(executable, args, {
@@ -52,6 +54,10 @@ async function shutdown(exitCode = 0) {
     if (controlServer) {
         controlServer.close();
         controlServer = null;
+    }
+    if (gameExitMonitor) {
+        clearInterval(gameExitMonitor);
+        gameExitMonitor = null;
     }
     await Promise.allSettled([
         fs.rm(path.join(__dirname, ".app-url"), { force: true }),
@@ -243,6 +249,16 @@ async function run() {
         path.join(__dirname, "payday-2-ultimate-trainer-6-app", "dist")
     ], { env: childEnvironment });
 
+    gameExitMonitor = setInterval(async () => {
+        if (gameExitCheckRunning || shuttingDown) return;
+        gameExitCheckRunning = true;
+        try {
+            if (!await isPaydayRunning()) await shutdown(0);
+        } finally {
+            gameExitCheckRunning = false;
+        }
+    }, 500);
+
     console.log("Server & application running...\n");
 
     console.log("Application URL:");
@@ -274,6 +290,18 @@ async function stop() {
         request.setTimeout(2000, () => request.destroy(new Error("Shutdown request timed out.")));
         request.once("error", reject);
         request.end();
+    });
+}
+
+async function isPaydayRunning() {
+    return new Promise(resolve => {
+        childProcess.execFile("tasklist.exe", [
+            "/FI", "IMAGENAME eq payday2_win32_release.exe",
+            "/FO", "CSV",
+            "/NH"
+        ], { windowsHide: true }, (error, stdout) => {
+            resolve(!error && /payday2_win32_release\.exe/i.test(stdout));
+        });
     });
 }
 

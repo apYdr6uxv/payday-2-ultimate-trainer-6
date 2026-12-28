@@ -1,5 +1,12 @@
 # Change Log
 
+## [6.8.2] - 2026-07-13
+
+### Fixed
+
+- Added guarded `GameSetup:quit` handling for Alt+F4 during loading/game setup
+- Shutdown waits until the PAYDAY process actually exits, preventing ordinary level/menu transitions from stopping the trainer server
+
 ## [6.8.1] - 2026-07-13
 
 ### Changed
