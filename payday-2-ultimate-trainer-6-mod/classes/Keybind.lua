@@ -486,6 +486,14 @@ UT.Keybind.actions = {
             UT:sendStorePropertyValue("mission", "enableDisableAI", UT.disableAIEnabled)
         end
     },
+    ["toggle-disable-cameras"] = {
+        conditions = { "is-in-heist", "is-server" },
+        callback = function()
+            UT.disableCamerasEnabled = not UT.disableCamerasEnabled
+            UT:setDisableCameras(UT.disableCamerasEnabled)
+            UT:sendStorePropertyValue("mission", "enableDisableCameras", UT.disableCamerasEnabled)
+        end
+    },
     ["toggle-remove-team-ai"] = {
         conditions = { "is-in-heist", "is-server" },
         callback = function()

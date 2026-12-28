@@ -11,6 +11,7 @@ module.exports = class MissionStore {
         enableNoClip: false,
         enableInvisiblePlayer: false,
         enableDisableAI: false,
+        enableDisableCameras: false,
         enableRemoveTeamAI: false,
         enableSuspendPointOfNoReturnTimer: false,
         enableUnlimitedPagers: false,

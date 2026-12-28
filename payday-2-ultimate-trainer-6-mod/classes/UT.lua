@@ -53,6 +53,7 @@ UT.killUnsubduableAggressiveEnemyIntentLog = {}
 UT.invisiblePlayerEnabled = false
 UT.noClipEnabled = false
 UT.disableAIEnabled = false
+UT.disableCamerasEnabled = false
 UT.removeTeamAIEnabled = false
 UT.suspendPointOfNoReturnTimerEnabled = false
 UT.unlimitedPagersEnabled = false
@@ -70,6 +71,7 @@ UT.interactions = {}
 UT.vehicles = {}
 UT.pendingDetectionSurrenders = {}
 UT.pendingPoliceSurrenderCompletions = {}
+UT.cameraDetectionIntervals = {}
 UT.wasInHeist = false
 UT.subdueSoundBuffer = nil
 UT.subdueSoundLastPlayedAt = nil
@@ -167,6 +169,10 @@ function UT:update()
 
             if UT.enableDisableAI then
                 UT:disableAI()
+            end
+
+            if UT.disableCamerasEnabled then
+                UT:disableCameras()
             end
 
             if UT.Build.pickedUnit then
@@ -1933,8 +1939,12 @@ function UT:setDisableAI(enabled)
             value.unit:brain():set_active(true)
         end
 
-        for key, unit in pairs(SecurityCamera.cameras) do
-            unit:base()._detection_interval = 0.1
+        if UT.disableCamerasEnabled then
+            UT:disableCameras()
+        else
+            for key, unit in pairs(SecurityCamera.cameras) do
+                unit:base()._detection_interval = 0.1
+            end
         end
 
         if managers.groupai:state():turrets() then
@@ -1944,6 +1954,41 @@ function UT:setDisableAI(enabled)
         end
     end
     UT.disableAIEnabled = enabled
+end
+
+function UT:setDisableCameras(enabled)
+    UT.disableCamerasEnabled = enabled and true or false
+
+    if UT.disableCamerasEnabled then
+        UT:disableCameras()
+    else
+        UT:restoreCameras()
+    end
+
+    UT.Log:info("Disable Cameras " .. (UT.disableCamerasEnabled and "enabled" or "disabled"))
+end
+
+function UT:disableCameras()
+    for key, unit in pairs(SecurityCamera.cameras) do
+        if UT.GameUtility:isUnitAlive(unit) then
+            local cameraBase = unit:base()
+            if UT.cameraDetectionIntervals[key] == nil then
+                UT.cameraDetectionIntervals[key] = cameraBase._detection_interval
+            end
+            cameraBase._detection_interval = UT.maxInteger
+        end
+    end
+end
+
+function UT:restoreCameras()
+    for key, detectionInterval in pairs(UT.cameraDetectionIntervals) do
+        local unit = SecurityCamera.cameras[key]
+        if UT.GameUtility:isUnitAlive(unit) then
+            unit:base()._detection_interval = detectionInterval
+        end
+    end
+
+    UT.cameraDetectionIntervals = {}
 end
 
 function UT:disableAI()

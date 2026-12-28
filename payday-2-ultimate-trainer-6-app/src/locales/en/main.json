@@ -55,6 +55,7 @@
     "delete_all_spawned_vehicles": "Delete all spawned vehicles",
     "description": "Description",
     "disable_ai": "Disable AI",
+    "disable_cameras": "Disable cameras",
     "disable_all_cheats": "Disable all cheats",
     "download": "Download",
     "drive": "Drive",

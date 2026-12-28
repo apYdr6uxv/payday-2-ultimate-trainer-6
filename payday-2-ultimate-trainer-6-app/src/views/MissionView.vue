@@ -137,6 +137,9 @@ export default {
         setDisableAI() {
             this.callStore.addCall(["UT:setDisableAI", this.missionStore.enableDisableAI]);
         },
+        setDisableCameras() {
+            this.callStore.addCall(["UT:setDisableCameras", this.missionStore.enableDisableCameras]);
+        },
         setRemoveTeamAI() {
             this.callStore.addCall(["UT:setRemoveTeamAI", this.missionStore.enableRemoveTeamAI]);
         },
@@ -436,6 +439,10 @@ export default {
                                     <div class="form-check form-switch mt-3">
                                         <input id="enable-disable-ai" v-model="missionStore.enableDisableAI" class="form-check-input" type="checkbox" :disabled="!mainStore.isServer" @change="setDisableAI">
                                         <label for="enable-disable-ai" class="form-check-label">{{ $t("main.disable_ai") }}</label>
+                                    </div>
+                                    <div class="form-check form-switch mt-3">
+                                        <input id="enable-disable-cameras" v-model="missionStore.enableDisableCameras" class="form-check-input" type="checkbox" :disabled="!mainStore.isServer" @change="setDisableCameras">
+                                        <label for="enable-disable-cameras" class="form-check-label">{{ $t("main.disable_cameras") }}</label>
                                     </div>
                                     <div class="form-check form-switch mt-3">
                                         <input id="enable-remove-team-ai" v-model="missionStore.enableRemoveTeamAI" class="form-check-input" type="checkbox" :disabled="!mainStore.isServer || !mainStore.isTeamAIEnabled" @change="setRemoveTeamAI">

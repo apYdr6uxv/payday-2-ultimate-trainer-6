@@ -1,5 +1,13 @@
 # Change Log
 
+## [6.16.2] - 2026-07-18
+
+### Added
+
+- Added a host-only **Disable cameras** Mission toggle and keybind
+  - Disables camera detection independently of **Disable AI**
+  - Restores each camera's prior detection interval when disabled
+
 ## [6.16.1] - 2026-07-18
 
 ### Added
