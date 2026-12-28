@@ -144,6 +144,7 @@
     "port": "Port",
     "position": "Pozycja",
     "prevent_alarm_triggering": "Zapobiegaj uruchamianiu alarmu",
+    "subdue_on_detection": "Obezwładniaj po wykryciu",
     "reload": "Przeładuj",
     "remove": "Usuń",
     "remove_exclamation_marks": "Usuń wykrzykniki",

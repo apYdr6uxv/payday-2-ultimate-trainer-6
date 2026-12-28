@@ -4,6 +4,7 @@ module.exports = class MissionStore {
         enableXRay: false,
         enablePreventAlarmTriggering: false,
         enableSubdueOnAlert: false,
+        enableSubdueOnDetection: false,
         enableNoClip: false,
         enableInvisiblePlayer: false,
         enableDisableAI: false,

@@ -1,5 +1,14 @@
 # Change Log
 
+## [6.14.0] - 2026-07-18
+
+### Added
+
+- Added a host-only Subdue on Detection toggle and keybind
+  - Directly spotted police surrender and directly spotted civilians are automatically tied before their detection response can attack, flee, or call the police
+  - It is independent from Subdue on Alert and Prevent Alarm Triggering
+  - Logs toggle changes and each unit successfully subdued through direct detection
+
 ## [6.13.0] - 2026-07-18
 
 ### Added

@@ -128,6 +128,7 @@
     "port": "Hafen",
     "position": "Position",
     "prevent_alarm_triggering": "Alarmauslösung verhindern",
+    "subdue_on_detection": "Bei Sichtkontakt überwältigen",
     "reload": "Neu laden",
     "remove": "Entfernen",
     "remove_exclamation_marks": "Ausrufezeichen entfernen",

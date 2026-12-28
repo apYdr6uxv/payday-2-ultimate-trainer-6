@@ -116,6 +116,9 @@ export default {
         setSubdueOnAlert() {
             this.callStore.addCall(["UT:setSubdueOnAlert", this.missionStore.enableSubdueOnAlert]);
         },
+        setSubdueOnDetection() {
+            this.callStore.addCall(["UT:setSubdueOnDetection", this.missionStore.enableSubdueOnDetection]);
+        },
         setNoClip() {
             this.callStore.addCall(["UT:setNoClip", this.missionStore.enableNoClip, this.missionStore.noClipSpeed]);
         },
@@ -386,6 +389,10 @@ export default {
                                     <div class="form-check form-switch mt-3">
                                         <input id="enable-subdue-on-alert" v-model="missionStore.enableSubdueOnAlert" class="form-check-input" type="checkbox" :disabled="!mainStore.isServer" @change="setSubdueOnAlert">
                                         <label for="enable-subdue-on-alert" class="form-check-label">{{ $t("main.subdue_on_alert") }}</label>
+                                    </div>
+                                    <div class="form-check form-switch mt-3">
+                                        <input id="enable-subdue-on-detection" v-model="missionStore.enableSubdueOnDetection" class="form-check-input" type="checkbox" :disabled="!mainStore.isServer" @change="setSubdueOnDetection">
+                                        <label for="enable-subdue-on-detection" class="form-check-label">{{ $t("main.subdue_on_detection") }}</label>
                                     </div>
                                     <div class="form-check form-switch mt-3">
                                         <input id="enable-invisible-player" v-model="missionStore.enableInvisiblePlayer" class="form-check-input" type="checkbox" :disabled="!mainStore.isServer || !mainStore.isPlaying" @change="setInvisiblePlayer">

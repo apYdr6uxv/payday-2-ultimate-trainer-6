@@ -144,6 +144,7 @@
     "port": "Порт",
     "position": "Позиція",
     "prevent_alarm_triggering": "Запобігання спрацьовуванню тривоги",
+    "subdue_on_detection": "Знешкоджувати при виявленні",
     "reload": "Перезавантажити",
     "remove": "Прибрати",
     "remove_exclamation_marks": "Прибрати знаки оклику",

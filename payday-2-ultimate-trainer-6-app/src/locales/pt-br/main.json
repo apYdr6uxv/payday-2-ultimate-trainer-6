@@ -130,6 +130,7 @@
     "port": "Porta",
     "position": "Posição",
     "prevent_alarm_triggering": "Prevenir disparo do alarme",
+    "subdue_on_detection": "Dominar ao detectar",
     "reload": "Recarregar",
     "remove": "Remover",
     "remove_exclamation_marks": "Remover pontos de exclamação",

@@ -135,6 +135,7 @@
     "port": "ポート",
     "position": "出現場所",
     "prevent_alarm_triggering": "警報の作動を無効化",
+    "subdue_on_detection": "発見時に制圧",
     "reload": "リロード",
     "remove": "削除",
     "remove_exclamation_marks": "!マークを削除",

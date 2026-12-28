@@ -159,6 +159,7 @@
     "port": "Port",
     "position": "Position",
     "prevent_alarm_triggering": "Empêcher le déclenchement d'alarme",
+    "subdue_on_detection": "Maîtriser à la détection",
     "reload": "Recharger",
     "remove": "Supprimer",
     "remove_exclamation_marks": "Supprimer les points d'exclamation",

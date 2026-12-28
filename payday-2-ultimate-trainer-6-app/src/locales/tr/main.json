@@ -158,6 +158,7 @@
     "port": "Port",
     "position": "Konum",
     "prevent_alarm_triggering": "Alarmın tetiklenmesini önleyin",
+    "subdue_on_detection": "Tespit edildiğinde etkisiz hale getir",
     "reload": "Yenile",
     "remove": "Kaldır",
     "remove_exclamation_marks": "Ünlem işaretlerini kaldır",

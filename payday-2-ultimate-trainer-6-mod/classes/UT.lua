@@ -24,6 +24,7 @@ UT.unlimitedEquipmentConsumableSpecials = {
 UT.xRayEnabled = false
 UT.preventAlarmTriggeringEnabled = false
 UT.subdueOnAlertEnabled = false
+UT.subdueOnDetectionEnabled = false
 UT.invisiblePlayerEnabled = false
 UT.noClipEnabled = false
 UT.disableAIEnabled = false
@@ -1069,6 +1070,24 @@ function UT:subdueUnitOnAlert(unit, alertType, feature)
     return subdued
 end
 
+function UT:subdueUnitOnDetection(unit, attention, reaction, minimumReaction, logicName)
+    if not UT.subdueOnDetectionEnabled
+        or not (attention and attention.criminal_record and attention.identified and attention.verified and reaction and reaction >= minimumReaction) then
+        return false
+    end
+
+    if UT:isPoliceAlreadySubdued(unit) then
+        return true
+    end
+
+    local subdued = UT:subdueUnitOnAlert(unit, "verified detection=" .. tostring(logicName) .. " (reaction " .. tostring(reaction) .. ")", "subdue-on-detection")
+    if subdued then
+        UT.Log:info("Subdue on Detection subdued unit " .. tostring(unit:key()) .. " from " .. tostring(logicName) .. " after verified criminal detection (reaction " .. tostring(reaction) .. ")")
+    end
+
+    return subdued
+end
+
 function UT:convertAllEnemies()
     UT:setUnlimitedConversion(true)
 
@@ -1153,6 +1172,11 @@ end
 function UT:setSubdueOnAlert(enabled)
     UT.subdueOnAlertEnabled = enabled and true or false
     UT.Log:info("Subdue on Alert " .. (UT.subdueOnAlertEnabled and "enabled" or "disabled"))
+end
+
+function UT:setSubdueOnDetection(enabled)
+    UT.subdueOnDetectionEnabled = enabled and true or false
+    UT.Log:info("Subdue on Detection " .. (UT.subdueOnDetectionEnabled and "enabled" or "disabled"))
 end
 
 function UT:setNoClip(enabled, speed)

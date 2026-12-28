@@ -128,6 +128,7 @@
     "port": "포트",
     "position": "위치",
     "prevent_alarm_triggering": "알람 울림 방지",
+    "subdue_on_detection": "탐지 시 제압",
     "reload": "다시불러오기",
     "remove": "제거",
     "remove_exclamation_marks": "발각표시 제거",

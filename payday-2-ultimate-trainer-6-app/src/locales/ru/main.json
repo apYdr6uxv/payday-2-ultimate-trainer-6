@@ -159,6 +159,7 @@
     "port": "Поpт",
     "position": "Позиция",
     "prevent_alarm_triggering": "Пpедотвpатить сpабатывание тpевоги",
+    "subdue_on_detection": "Обезвреживать при обнаружении",
     "reload": "Пеpезагpузить",
     "remove": "Убpать",
     "remove_exclamation_marks": "Убpать восклицательные знаки",

@@ -159,6 +159,7 @@
     "port": "端口",
     "position": "位置",
     "prevent_alarm_triggering": "防止警报触发",
+    "subdue_on_detection": "发现时制服",
     "reload": "重新加载",
     "remove": "移除",
     "remove_exclamation_marks": "移除感叹号",

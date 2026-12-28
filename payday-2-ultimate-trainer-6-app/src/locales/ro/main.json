@@ -128,6 +128,7 @@
     "port": "Port",
     "position": "Poziție",
     "prevent_alarm_triggering": "Previne declanșarea alarmei",
+    "subdue_on_detection": "Imobilizează la detectare",
     "reload": "Reîncarcă",
     "remove": "Elimină",
     "remove_exclamation_marks": "Elimină semnele de exclamare",
