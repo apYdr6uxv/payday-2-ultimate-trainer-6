@@ -78,6 +78,7 @@ UT.addons = {}
 function UT:init()
     UT:loadSettings()
     UT:loadAddons()
+    UT:initializeSubdueSound()
 
     local content = UT.Utility:readFile(UT.modPath .. "/data/invisible-walls.json")
     if content then

@@ -1,5 +1,11 @@
 # Change Log
 
+## [6.15.6] - 2026-07-18
+
+### Fixed
+
+- Started SuperBLT XAudio during trainer initialization, before an NPC can trigger the configured subdue sound
+
 ## [6.15.5] - 2026-07-18
 
 ### Fixed
