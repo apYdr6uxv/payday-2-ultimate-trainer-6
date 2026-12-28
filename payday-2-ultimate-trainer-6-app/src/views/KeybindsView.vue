@@ -214,6 +214,7 @@ export default {
                     "open-containers",
                     "hack-computers",
                     "place-drills",
+                    "place-saw-devices",
                     "pick-up-packages",
                     "open-crates",
                     "barricade-windows",
@@ -315,6 +316,7 @@ export default {
                 "open-containers": this.$t("main.open_containers"),
                 "hack-computers": this.$t("main.hack_computers"),
                 "place-drills": this.$t("main.place_drills"),
+                "place-saw-devices": this.$t("main.place_saw_devices"),
                 "pick-up-packages": this.$t("main.pick_up_packages"),
                 "open-crates": this.$t("main.open_crates"),
                 "barricade-windows": this.$t("main.barricade_windows"),
@@ -485,7 +487,7 @@ export default {
                     <div class="mb-3" v-else>
                         <label for="key" class="form-label">{{ $t("main.key") }}</label>
                         <select id="key" v-model="selectedKey" class="form-select" required>
-                            <option v-for="key in keys" :value="key">{{ key.toUpperCase() }}</option>
+                            <option v-for="key in keys" :key="key" :value="key">{{ key.toUpperCase() }}</option>
                         </select>
                         <div class="form-text">{{ $t("dialogs.keys_info") }}</div>
                     </div>
@@ -522,7 +524,7 @@ export default {
                             </tr>
                         </thead>
                         <tbody>
-                            <tr v-for="(keybind, index) in settingsStore.keybinds">
+                            <tr v-for="(keybind, index) in settingsStore.keybinds" :key="`${keybind.name}-${keybind.key}-${index}`">
                                 <td class="bg-transparent">
                                     <span>{{ locales[keybind.name] }}</span>
                                     <span v-if="keybind.argument" class="ms-2">({{ keybind.name == "run-keybind-addon" ? getKeybindAddonName(keybind.argument) : keybind.argument }})</span>

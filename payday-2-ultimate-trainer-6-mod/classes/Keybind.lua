@@ -538,6 +538,12 @@ UT.Keybind.actions = {
             UT:placeDrills()
         end
     },
+    ["place-saw-devices"] = {
+        conditions = { "is-in-heist" },
+        callback = function()
+            UT:placeSawDevices()
+        end
+    },
     ["pick-up-packages"] = {
         conditions = { "is-in-heist" },
         callback = function()

@@ -1,5 +1,14 @@
 # Change Log
 
+## [6.8.9] - 2026-07-13
+
+### Fixed
+
+- Split bulk drill placement from saw mission devices so saws are handled by their own helper instead of being treated like ordinary drill targets
+- Exposed the saw-device helper in the application keybind list with English fallback localization
+- Limited the saw helper to one target per invocation to prevent the same bulk-placement failure through the separate action
+- Synchronized root, mod, server, application, lockfile, and update-checker version metadata
+
 ## [6.8.8] - 2026-07-13
 
 ### Fixed

@@ -239,6 +239,7 @@ function UT.GameUtility:interactFromTable(table, opts)
 
     local playerUnit = UT.GameUtility:getPlayerUnit()
     local units = UT.Utility:deepClone(managers.interaction._interactive_units)
+    local interactionsCompleted = 0
     for index, unit in pairs(units) do
         if not UT.GameUtility:isUnitAlive(unit) then
             goto continue
@@ -247,6 +248,10 @@ function UT.GameUtility:interactFromTable(table, opts)
         local key = unit:name():key()
         if UT.Utility:inTable(key, table) and (not opts.filter or opts.filter(unit, key)) then
             unit:interaction():interact(playerUnit)
+            interactionsCompleted = interactionsCompleted + 1
+            if opts.maxInteractions and interactionsCompleted >= opts.maxInteractions then
+                break
+            end
         end
 
         ::continue::

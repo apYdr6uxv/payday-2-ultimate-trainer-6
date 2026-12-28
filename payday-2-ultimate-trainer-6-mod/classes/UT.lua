@@ -1335,6 +1335,16 @@ function UT:placeDrills()
     })
 end
 
+function UT:placeSawDevices()
+    UT.GameUtility:interactFromTable(UT.interactions["place-drills"], {
+        maxInteractions = 1,
+        filter = function(unit)
+            local base = unit and unit.base and unit:base()
+            return base and base.is_saw
+        end
+    })
+end
+
 function UT:pickUpPackages()
     UT.GameUtility:interactFromTable(UT.interactions["pick-up-packages"])
 end
