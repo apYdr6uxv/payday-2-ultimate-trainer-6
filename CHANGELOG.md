@@ -1,5 +1,11 @@
 # Change Log
 
+## [6.14.1] - 2026-07-18
+
+### Fixed
+
+- Deferred Subdue on Detection police surrender from `CopLogicTravel` until its queued detection update finishes, preventing an invalid re-entrant AI logic transition
+
 ## [6.14.0] - 2026-07-18
 
 ### Added

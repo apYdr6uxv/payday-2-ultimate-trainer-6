@@ -42,6 +42,7 @@ UT.spawnedVehicleUnits = {}
 UT.invisibleWalls = {}
 UT.interactions = {}
 UT.vehicles = {}
+UT.pendingDetectionSurrenders = {}
 
 UT.addons = {}
 
@@ -1050,6 +1051,45 @@ function UT:forcePoliceSurrender(unit)
     return surrendered, surrendered and nil or "surrender objective was not accepted", UT:getPoliceSurrenderState(unit)
 end
 
+function UT:queuePoliceSurrender(unit, reaction, logicName)
+    if not UT.GameUtility:isServer() or not UT.GameUtility:isUnitAlive(unit) then
+        return false
+    end
+
+    local enemyManager = managers.enemy
+    local gameTimer = TimerManager:game()
+    if not enemyManager or not enemyManager.add_delayed_clbk or not gameTimer then
+        return false
+    end
+
+    local unitKey = unit:key()
+    if UT.pendingDetectionSurrenders[unitKey] then
+        return true
+    end
+
+    UT.pendingDetectionSurrenders[unitKey] = true
+    local callbackId = "UTSubdueDetection" .. tostring(unitKey)
+
+    enemyManager:add_delayed_clbk(callbackId, function()
+        if not UT.pendingDetectionSurrenders[unitKey] then
+            return
+        end
+
+        UT.pendingDetectionSurrenders[unitKey] = nil
+
+        if not UT.subdueOnDetectionEnabled or not UT.GameUtility:isUnitAlive(unit) then
+            return
+        end
+
+        if UT:forcePoliceSurrender(unit) then
+            UT.Log:info("Subdue on Detection subdued unit " .. tostring(unitKey) .. " from " .. tostring(logicName) .. " after deferred verified criminal detection (reaction " .. tostring(reaction) .. ")")
+        end
+    end, gameTimer:time() + 0.1)
+
+    UT.Log:info("Subdue on Detection queued deferred surrender for unit " .. tostring(unitKey) .. " from " .. tostring(logicName) .. " (reaction " .. tostring(reaction) .. ")")
+    return true
+end
+
 function UT:subdueUnitOnAlert(unit, alertType, feature)
     if not UT.GameUtility:isServer() or not UT.GameUtility:isUnitAlive(unit) then
         return false
@@ -1070,7 +1110,7 @@ function UT:subdueUnitOnAlert(unit, alertType, feature)
     return subdued
 end
 
-function UT:subdueUnitOnDetection(unit, attention, reaction, minimumReaction, logicName)
+function UT:subdueUnitOnDetection(unit, attention, reaction, minimumReaction, logicName, deferPoliceSurrender)
     if not UT.subdueOnDetectionEnabled
         or not (attention and attention.criminal_record and attention.identified and attention.verified and reaction and reaction >= minimumReaction) then
         return false
@@ -1078,6 +1118,10 @@ function UT:subdueUnitOnDetection(unit, attention, reaction, minimumReaction, lo
 
     if UT:isPoliceAlreadySubdued(unit) then
         return true
+    end
+
+    if deferPoliceSurrender then
+        return UT:queuePoliceSurrender(unit, reaction, logicName)
     end
 
     local subdued = UT:subdueUnitOnAlert(unit, "verified detection=" .. tostring(logicName) .. " (reaction " .. tostring(reaction) .. ")", "subdue-on-detection")

@@ -8,7 +8,7 @@ function CopLogicTravel._upd_enemy_detection(data)
     local new_attention, new_prio_slot, new_reaction = CopLogicIdle._get_priority_attention(data, data.detected_attention_objects, nil)
     local old_att_obj = data.attention_obj
 
-    if UT:subdueUnitOnDetection(data.unit, new_attention, new_reaction, AIAttentionObject.REACT_SCARED, data.name) then
+    if UT:subdueUnitOnDetection(data.unit, new_attention, new_reaction, AIAttentionObject.REACT_SCARED, data.name, true) then
         return delay
     end
 
