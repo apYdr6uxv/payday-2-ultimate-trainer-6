@@ -4,14 +4,12 @@
 
 ### Changed
 
-- **Fork documentation restructured** — new `README.md` landing page carrying the fork notice and links to both readmes; new `FORK.md` with the fork's own documentation and install instructions (Node.js 24 LTS installed by the user from the official source); upstream docs renamed to `README-original.md` / `README-original.zh.md`
-- **Repository links repointed to the fork** — app update checker, GitHub star and bug-report links, and `package.json` repository/bugs/homepage fields now point at `apYdr6uxv/payday-2-ultimate-trainer-6`; the update checker queries the fork's tags, so no update notification appears until a tag newer than `6.16.11` exists there
-- **Fork boundary marked in this changelog** — ⚠️ FORK NOTICE inside the `6.3.4` entry: entries above it are this fork's work, entries below are inherited unchanged from upstream
+- **Installation made manual** — removed the `install.lnk` shortcut
+- **App links and update checker repointed to the fork**
 
 ### Fixed
 
-- **In-game launch no longer hardcodes the bundled Node.js runtime** — `runServer`/`runTest` fall back to the system `node` on PATH when `.node-runtime\current\node.exe` is absent (new `UT:getNodeCommand()`, matching the launcher's existing fallback), so a user-installed Node.js works without manual runtime placement
-- **`/.node-runtime/` added to `.gitignore`** — a manually placed runtime is no longer picked up as untracked files
+- **In-game launch no longer hardcodes the local Node.js runtime** — falls back to system Node.js
 
 ## [6.16.11] - 2026-12-28
 
