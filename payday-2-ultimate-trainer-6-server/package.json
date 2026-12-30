@@ -9,14 +9,14 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/pierre-josselin/payday-2-ultimate-trainer-6.git"
+    "url": "git+https://github.com/apYdr6uxv/payday-2-ultimate-trainer-6.git"
   },
   "author": "Pierre Josselin",
   "license": "ISC",
   "bugs": {
-    "url": "https://github.com/pierre-josselin/payday-2-ultimate-trainer-6/issues"
+    "url": "https://github.com/apYdr6uxv/payday-2-ultimate-trainer-6/issues"
   },
-  "homepage": "https://github.com/pierre-josselin/payday-2-ultimate-trainer-6#readme",
+  "homepage": "https://github.com/apYdr6uxv/payday-2-ultimate-trainer-6#readme",
   "dependencies": {
     "dotenv": "17.4.2",
     "ws": "8.21.0"

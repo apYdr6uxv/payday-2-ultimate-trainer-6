@@ -263,7 +263,7 @@ export default {
                 </div>
                 <div class="modal-body">
                     <p class="mb-4" v-html="$t('dialogs.support_us')" />
-                    <GithubButton class="mb-4" href="https://github.com/pierre-josselin/payday-2-ultimate-trainer-6" data-icon="octicon-star" data-size="large" data-show-count="true">{{ $t("main.support_us") }}</GithubButton>
+                    <GithubButton class="mb-4" href="https://github.com/apYdr6uxv/payday-2-ultimate-trainer-6" data-icon="octicon-star" data-size="large" data-show-count="true">{{ $t("main.support_us") }}</GithubButton>
                     <div class="fs-1 text-uppercase">
                         {{ $t("main.thank_you") }}
                         <FontAwesomeIcon class="text-danger ms-3" icon="fa-solid fa-heart" />
@@ -286,9 +286,9 @@ export default {
                 <div class="modal-body">
                     <p>{{ $t("dialogs.report_a_bug") }}</p>
                     <div class="mb-3">
-                        <a class="btn btn-link me-2" :href="DISCORD_SERVER_INVITE_URL" target="_blank">Discord</a>
-                        <a class="btn btn-link me-2" href="https://github.com/pierre-josselin/payday-2-ultimate-trainer-6/issues/new" target="_blank">GitHub</a>
-                        <a class="btn btn-link" href="https://www.unknowncheats.me/forum/payday-2-a/588542-payday-2-ultimate-trainer-6-a.html" target="_blank">UnknownCheats</a>
+                        <!-- <a class="btn btn-link me-2" :href="DISCORD_SERVER_INVITE_URL" target="_blank">Discord</a> -->
+                        <a class="btn btn-link me-2" href="https://github.com/apYdr6uxv/payday-2-ultimate-trainer-6/issues/new" target="_blank">GitHub</a>
+                        <!-- <a class="btn btn-link" href="https://www.unknowncheats.me/forum/payday-2-a/588542-payday-2-ultimate-trainer-6-a.html" target="_blank">UnknownCheats</a> -->
                     </div>
                     <p class="fs-5">
                         {{ $t("main.game_crash_log") }}
