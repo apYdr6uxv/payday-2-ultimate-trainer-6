@@ -1,4 +1,4 @@
-const REPOSITORY_CURRENT_TAG = "6.16.11";
+const REPOSITORY_CURRENT_TAG = "6.16.12";
 const REPOSITORY_URL = "https://github.com/apYdr6uxv/payday-2-ultimate-trainer-6";
 const GITHUB_API_REPOSITORY_TAGS_URL = "https://api.github.com/repos/apYdr6uxv/payday-2-ultimate-trainer-6/tags";
 const DISCORD_SERVER_INVITE_URL = "https://discord.gg/2ZnyNuQRr9";

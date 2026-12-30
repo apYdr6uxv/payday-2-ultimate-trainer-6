@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [6.16.12] - 2026-12-30
+
 ### Changed
 
 - **Installation made manual** — removed the `install.lnk` shortcut
