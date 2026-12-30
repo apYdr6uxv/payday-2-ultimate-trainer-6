@@ -84,6 +84,7 @@ UT.subdueSoundBuffer = nil
 UT.subdueSoundLastPlayedAt = nil
 UT.subdueSoundCooldownSeconds = 1.5
 UT.subdueSoundUnavailableLogged = false
+UT.subdueSoundMissingLogged = false
 UT.subdueSoundXAudioInitialized = false
 
 UT.addons = {}
@@ -1251,7 +1252,15 @@ function UT:playSubdueSound()
 
     if not UT.subdueSoundBuffer then
         local soundFile = UT_SUBDUE_SOUND_FILE or "assets/sounds/rizz.ogg"
-        local ok, bufferOrError = pcall(XAudio.Buffer.new, XAudio.Buffer, UT.modPath .. "/" .. soundFile)
+        local soundPath = UT.modPath .. "/" .. soundFile
+        if not UT.Utility:fileExists(soundPath) then
+            if not UT.subdueSoundMissingLogged then
+                UT.subdueSoundMissingLogged = true
+                UT.Log:warning("Subdue sound unavailable: file not found: " .. soundFile)
+            end
+            return false
+        end
+        local ok, bufferOrError = pcall(XAudio.Buffer.new, XAudio.Buffer, soundPath)
         if not ok then
             UT.Log:error("Could not load subdue sound: " .. tostring(bufferOrError))
             return false

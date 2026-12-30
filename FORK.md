@@ -108,3 +108,5 @@ Please do not report fork bugs on the upstream tracker.
 ## License
 
 Distributed under the GNU General Public License v3.0, the same license as upstream — see [LICENSE](LICENSE). This fork remains under the same license with source disclosure.
+
+One bundled asset is not covered by this license: `payday-2-ultimate-trainer-6-mod/assets/sounds/rizz.ogg` (the default subdue sound) — origin unknown, all rights remain with the original owner; removed on request.
